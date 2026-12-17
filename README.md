@@ -2,13 +2,31 @@
 
 **[Tải bản Windows x64 · Download v0.1.0 (2.42 MiB)](https://github.com/Duytran021103/codex-custom-theme/releases/download/v0.1.0/Codex-Custom-Theme-v0.1.0-windows-x64.zip)**　·　[Release notes](https://github.com/Duytran021103/codex-custom-theme/releases/tag/v0.1.0)
 
-[Tiếng Việt](#tiếng-việt) · [English](#english) · [Custom Theme Studio](#custom-theme-studio) · [SHA-256](#sha-256) · [Build from source](#build-from-source)
+[Tiếng Việt](#tiếng-việt) · [English](#english) · [Demo](#demo) · [Custom Theme Studio](#custom-theme-studio) · [SHA-256](#sha-256) · [Build from source](#build-from-source)
+
+## Demo
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/codex-theme.png">
+  <img src="docs/images/theme-demo.gif" alt="Switch from Horizon to Orbit, select Ember Crimson in Custom Theme Studio, then enable Auto-Accent to match the wallpaper again.">
+</picture>
+
+[Xem GIF · Watch demo (16 s)](docs/images/theme-demo.gif)
+
+Trong bản demo dùng hội thoại mẫu, bấm **⏭** để đổi từ Horizon sang Orbit. Chọn **Ember Crimson** để đổi viền sang cam, rồi bật **Tự pha màu theo ảnh** để lấy lại màu xanh ngọc của Orbit.
+
+In this demo with sample chat content, **⏭** switches from Horizon to Orbit. Selecting **Ember Crimson** turns the borders orange. Turning **Auto-Accent** back on restores Orbit’s turquoise accents.
+
+<details>
+<summary>Ảnh chụp giao diện Codex · Codex screenshot</summary>
 
 ![Codex Desktop with the Horizon wallpaper, transparent sidebar and matching chat frames](docs/images/codex-theme.png)
 
 *Ảnh chụp Codex với hình nền Horizon. Tên dự án, tên cuộc trò chuyện và tin nhắn đã được thay bằng nội dung mẫu.*
 
 *Codex Desktop with the Horizon wallpaper. Project names, chat titles and messages are samples.*
+
+</details>
 
 ## Custom Theme Studio
 
