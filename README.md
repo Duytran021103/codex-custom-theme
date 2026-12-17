@@ -2,11 +2,34 @@
 
 **[Tải bản Windows x64 · Download v0.1.0 (2.42 MiB)](https://github.com/Duytran021103/codex-custom-theme/releases/download/v0.1.0/Codex-Custom-Theme-v0.1.0-windows-x64.zip)**　·　[Release notes](https://github.com/Duytran021103/codex-custom-theme/releases/tag/v0.1.0)
 
-[Tiếng Việt](#tiếng-việt) · [English](#english) · [SHA-256](#sha-256) · [Build from source](#build-from-source)
+[Tiếng Việt](#tiếng-việt) · [English](#english) · [Custom Theme Studio](#custom-theme-studio) · [SHA-256](#sha-256) · [Build from source](#build-from-source)
+
+![Codex Desktop with the Horizon wallpaper, transparent sidebar and matching chat frames](docs/images/codex-theme.png)
+
+*Ảnh chụp Codex với hình nền Horizon. Tên dự án, tên cuộc trò chuyện và tin nhắn đã được thay bằng nội dung mẫu.*
+
+*Codex Desktop with the Horizon wallpaper. Project names, chat titles and messages are samples.*
+
+## Custom Theme Studio
+
+Chọn **✧ Custom theme** ở đầu thanh bên để đổi ảnh nền, chọn một trong 8 preset hoặc chỉnh khung trả lời.
+
+Open **✧ Custom theme** at the top of the sidebar to change the wallpaper, pick one of eight presets or adjust reply frames.
+
+<p align="center">
+  <a href="docs/images/theme-studio.png">
+    <img src="docs/images/theme-studio.png" width="540" alt="Custom Theme Studio with dimming, automatic colors, reply styles, eight presets and the Cosmic wallpaper album">
+  </a>
+</p>
+
+<details>
+<summary>Hai hình nền đi kèm · Included wallpapers</summary>
 
 | Horizon | Orbit |
 | :---: | :---: |
 | ![Horizon, bình minh trên đường chân trời](wallpapers/Cosmic/Horizon.jpg) | ![Orbit, a blue and violet starfield](wallpapers/Cosmic/Orbit.jpg) |
+
+</details>
 
 ## Tiếng Việt
 
