@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="36" viewBox="0 0 120 36" fill="none">
+  <defs>
+    <linearGradient id="celGold" x1="0" y1="0" x2="120" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.75"/>
+      <stop offset="50%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.75"/>
+    </linearGradient>
+  </defs>
+  <path d="M10 22 Q34 10 52 18" stroke="url(#celGold)" stroke-width="1.2" stroke-linecap="round" opacity="0.82"/>
+  <path d="M110 22 Q86 10 68 18" stroke="url(#celGold)" stroke-width="1.2" stroke-linecap="round" opacity="0.82"/>
+  <path d="M22 25 Q40 16 54 21" stroke="#fbbf24" stroke-width="0.75" stroke-dasharray="2 2.5" opacity="0.55"/>
+  <path d="M98 25 Q80 16 66 21" stroke="#fbbf24" stroke-width="0.75" stroke-dasharray="2 2.5" opacity="0.55"/>
+  <circle cx="60" cy="18" r="10.5" stroke="#fbbf24" stroke-width="0.9" opacity="0.55"/>
+  <circle cx="60" cy="18" r="7" stroke="#38bdf8" stroke-width="0.7" stroke-dasharray="2.5 2" opacity="0.65"/>
+  <path d="M60 4 L62.5 15.5 L74 18 L62.5 20.5 L60 32 L57.5 20.5 L46 18 L57.5 15.5 Z" fill="#fbbf24"/>
+  <path d="M60 9 L61.5 16.5 L69 18 L61.5 19.5 L60 27 L58.5 19.5 L51 18 L58.5 16.5 Z" fill="#fef08a"/>
+  <path d="M36 14 L37 16.8 L39.8 17.8 L37 18.8 L36 21.6 L35 18.8 L32.2 17.8 L35 16.8 Z" fill="#38bdf8" opacity="0.9"/>
+  <path d="M84 14 L85 16.8 L87.8 17.8 L85 18.8 L84 21.6 L83 18.8 L80.2 17.8 L83 16.8 Z" fill="#38bdf8" opacity="0.9"/>
+  <circle cx="14" cy="21" r="1.4" fill="#fbbf24" opacity="0.85"/>
+  <circle cx="106" cy="21" r="1.4" fill="#fbbf24" opacity="0.85"/>
+</svg>

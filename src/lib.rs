@@ -1,0 +1,610 @@
+mod cdp;
+mod compat;
+mod gallery;
+mod wallpaper;
+mod ws;
+
+use base64::{engine::general_purpose::STANDARD, Engine};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use std::{
+    collections::VecDeque,
+    env, fs,
+    path::{Path, PathBuf},
+    thread,
+    time::{Duration, Instant},
+};
+use wallpaper::{Viewport, Wallpaper};
+use ws::{WsClient, WsEvent};
+
+pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>>;
+
+const IDLE: Duration = Duration::from_millis(3000);
+const READ: Duration = Duration::from_millis(1500);
+const RETRY: Duration = Duration::from_millis(3000);
+const WORLD: &str = "CodexCustomTheme";
+const PAGE: &str = "app://-/index.html";
+const CONFIG: &str = r"data\theme_config.json";
+
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Config {
+    preset: String,
+    album: String,
+    index: usize,
+    dimming: u8,
+    #[serde(default = "default_tab_blur")]
+    tab_blur: u8,
+    auto_accent: bool,
+    #[serde(default = "default_reply_frame")]
+    reply_frame: String,
+    #[serde(default = "default_reply_opacity")]
+    reply_opacity: u8,
+    #[serde(default)]
+    extra: Vec<String>,
+}
+
+fn default_tab_blur() -> u8 {
+    6
+}
+
+fn default_reply_frame() -> String {
+    "antigravity".into()
+}
+
+fn default_reply_opacity() -> u8 {
+    52
+}
+
+fn valid_reply_frame(value: &str) -> bool {
+    matches!(value, "antigravity" | "bubble" | "none")
+}
+
+fn albums(c: &Config) -> Value {
+    gallery::scan_gallery(Path::new(gallery::DEFAULT_GALLERY_ROOT), &c.extra)["albums"].take()
+}
+
+fn validate(c: &Config) -> Result<(Value, Value)> {
+    if !valid_reply_frame(&c.reply_frame) {
+        return Err("replyFrame must be antigravity, bubble or none".into());
+    }
+    if c.reply_opacity > 100 {
+        return Err("replyOpacity must be between 0 and 100".into());
+    }
+    if c.tab_blur > 20 {
+        return Err("tabBlur must be between 0 and 20".into());
+    }
+    let presets: Value = serde_json::from_str(include_str!("../themes/themes.json"))?;
+    let gallery = albums(c);
+    if presets.get(&c.preset).is_none()
+        || c.dimming > 100
+        || !gallery
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|a| a["path"] == c.album)
+    {
+        return Err("Invalid preset, dimming or album".into());
+    }
+    Ok((presets, gallery))
+}
+
+fn persist(c: &Config) -> Result<()> {
+    fs::write(r"data\theme_config.tmp", serde_json::to_vec_pretty(c)?)?;
+    fs::rename(r"data\theme_config.tmp", CONFIG)?;
+    Ok(())
+}
+
+fn port_paths() -> Vec<PathBuf> {
+    let mut bases = Vec::new();
+    if let Some(p) = env::var_os("LOCALAPPDATA") {
+        let p = PathBuf::from(p);
+        bases.push(p.join(r"Packages\OpenAI.Codex_2p2nqsd0c76g0\LocalCache\Roaming\Codex"));
+        bases.push(p.join("Codex"));
+    }
+    if let Some(p) = env::var_os("APPDATA") {
+        bases.push(PathBuf::from(p).join("Codex"));
+    }
+    if let Some(p) = env::var_os("USERPROFILE") {
+        let p = PathBuf::from(p);
+        bases.push(p.join(r"AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\LocalCache\Roaming\Codex"));
+        bases.push(p.join(r"AppData\Roaming\Codex"));
+    }
+    bases
+        .into_iter()
+        .flat_map(|b| [b.join(r"web\chatgpt-desktop\DevToolsActivePort"), b.join("DevToolsActivePort")])
+        .collect()
+}
+
+fn target() -> Option<String> {
+    for f in port_paths() {
+        let Some(port) = fs::read_to_string(f)
+            .ok()
+            .and_then(|s| s.lines().next()?.parse::<u16>().ok())
+        else {
+            continue;
+        };
+        for t in cdp::fetch_targets(port, READ).unwrap_or_default() {
+            if t.target_type == "page"
+                && local_page(&t.url)
+                && t.web_socket_debugger_url
+                    == format!("ws://127.0.0.1:{port}/devtools/page/{}", t.id)
+            {
+                return Some(t.web_socket_debugger_url);
+            }
+        }
+    }
+    None
+}
+
+fn local_page(url: &str) -> bool {
+    url.split(['?', '#']).next() == Some(PAGE)
+}
+
+struct Session {
+    ws: WsClient,
+    id: u64,
+    events: VecDeque<Value>,
+}
+
+impl Session {
+    fn msg(&mut self) -> Result<Option<Value>> {
+        match self.ws.read_event()? {
+            WsEvent::Text(t) => Ok(Some(serde_json::from_str(&t)?)),
+            WsEvent::Ping(p) => {
+                self.ws.send_pong(&p)?;
+                Ok(None)
+            }
+            WsEvent::Close => Err("Closed".into()),
+            _ => Ok(None),
+        }
+    }
+
+    fn call(&mut self, method: &str, params: Value) -> Result<Value> {
+        self.id += 1;
+        // Move the params, including any wallpaper payload, into the request once.
+        let mut request = json!({ "id": self.id, "method": method });
+        request["params"] = params;
+        self.ws.send_text(&request.to_string())?;
+        drop(request);
+        let start = Instant::now();
+        while start.elapsed() < Duration::from_secs(12) {
+            if let Some(mut m) = self.msg()? {
+                if m["id"] == self.id {
+                    if m.get("error").is_some() || m["result"].get("exceptionDetails").is_some() {
+                        return Err(format!("{method} failed: {}", m["error"]).into());
+                    }
+                    return Ok(m["result"].take());
+                }
+                if m.get("method").is_some() {
+                    self.events.push_back(m);
+                }
+            }
+        }
+        Err("Timeout".into())
+    }
+
+    fn eval(&mut self, ctx: i64, expr: String) -> Result<Value> {
+        let mut params = json!({ "contextId": ctx, "returnByValue": true });
+        params["expression"] = Value::String(expr);
+        Ok(self.call("Runtime.evaluate", params)?["result"]["value"].take())
+    }
+}
+
+fn picture(c: &Config, viewport: Viewport, sharp: bool, blur: u8) -> Result<Value> {
+    let mut picture = gallery::load_album_image(Path::new(&c.album), c.index, 0)?;
+    let path = PathBuf::from(picture["filePath"].as_str().ok_or("Missing wallpaper path")?);
+    let mut wallpaper = Wallpaper::open(path, viewport)?;
+    if sharp {
+        picture["dataUrl"] = Value::String(wallpaper.sharp()?);
+    }
+    picture["softDataUrl"] = wallpaper.soft(blur)?.map_or(Value::Null, Value::String);
+    Ok(picture)
+}
+
+// Hidden windows may defer their first check. Use the existing CDP wakeups as a fallback.
+fn finish_startup(started: &mut Option<Instant>, checked: bool) -> bool {
+    started.take_if(|t| checked || t.elapsed() >= Duration::from_secs(5)).is_some()
+}
+
+#[cfg(windows)]
+fn release_idle_pages() {
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetCurrentProcess() -> *mut std::ffi::c_void;
+        fn SetProcessWorkingSetSize(
+            process: *mut std::ffi::c_void,
+            min: usize,
+            max: usize,
+        ) -> i32;
+    }
+    // The image payload has been released. Allow Windows to reclaim cold pages once.
+    unsafe {
+        SetProcessWorkingSetSize(GetCurrentProcess(), usize::MAX, usize::MAX);
+    }
+}
+
+fn run(url: &str, verify: bool) -> Result<()> {
+    let mut s = Session {
+        ws: WsClient::connect(url, READ)?,
+        id: 0,
+        events: VecDeque::new(),
+    };
+    s.call("Page.enable", json!({}))?;
+    let tree = s.call("Page.getFrameTree", json!({}))?;
+    let frame = &tree["frameTree"]["frame"];
+    if !local_page(frame["url"].as_str().unwrap_or("")) {
+        return Err("Unexpected page".into());
+    }
+    let ctx = s.call(
+        "Page.createIsolatedWorld",
+        json!({ "frameId": frame["id"], "worldName": WORLD }),
+    )?["executionContextId"]
+        .as_i64()
+        .ok_or("Missing context")?;
+    drop(tree);
+    if verify {
+        let v = s.eval(ctx, include_str!("../engine/verify.js").into())?;
+        println!("{}", serde_json::to_string_pretty(&v)?);
+        if v["ok"] != true {
+            return Err("Verification failed".into());
+        }
+        return Ok(());
+    }
+    s.call(
+        "Runtime.addBinding",
+        json!({ "name": "codexThemeActionV2", "executionContextId": ctx }),
+    )?;
+    let mut c = read_config()?;
+    let (assets, gallery) = validate(&c)?;
+    let mut viewport = Viewport::from_value(&s.eval(
+        ctx,
+        "({width:Math.ceil(innerWidth*devicePixelRatio),height:Math.ceil(innerHeight*devicePixelRatio)})".into(),
+    )?);
+    let mut icons = serde_json::Map::new();
+    for name in [
+        "wlop_corner",
+        "wlop_ornament",
+        "celestial_corner",
+        "celestial_ornament",
+    ] {
+        let file = format!("assets/{name}.svg");
+        let bytes = fs::read(Path::new("themes").join(&file))?;
+        let mut icon = String::from("data:image/svg+xml;base64,");
+        STANDARD.encode_string(bytes, &mut icon);
+        icons.insert(file, Value::String(icon));
+    }
+    let mut monitor = compat::Monitor::new();
+    let defaults: Value = serde_json::from_str(compat::DEFAULTS)?;
+    let script = format!(
+        "window.__CODEX_INITIAL_GALLERY__={};({})({},{},{},{},{},({}),{},{},()=>({}),{})",
+        picture(&c, viewport, true, c.tab_blur).unwrap_or(Value::Null),
+        include_str!("../engine/core.js"),
+        serde_json::to_string(&c)?,
+        gallery,
+        assets,
+        Value::Object(icons),
+        serde_json::to_string(include_str!("../engine/theme.css"))?,
+        include_str!("../engine/compat.js"),
+        defaults,
+        compat::selectors(&defaults),
+        include_str!("../engine/verify.js"),
+        monitor.needs_preflight()
+    );
+    drop((defaults, assets, gallery));
+    s.eval(ctx, script)?;
+    let mut started = Some(Instant::now());
+    let mut checked = false;
+    loop {
+        // The previous event, its parsed JSON and the report buffer have left scope.
+        if finish_startup(&mut started, checked) {
+            #[cfg(windows)]
+            release_idle_pages();
+        }
+        let m = if let Some(m) = s.events.pop_front() {
+            m
+        } else if let Some(m) = s.msg()? {
+            m
+        } else {
+            continue;
+        };
+        let p = &m["params"];
+        match m["method"].as_str() {
+            Some("Page.frameNavigated") if p["frame"].get("parentId").is_none() => return Ok(()),
+            Some("Runtime.bindingCalled")
+                if p["executionContextId"] == ctx && p["name"] == "codexThemeActionV2" =>
+            {
+                let mut action: Value =
+                    serde_json::from_str(p["payload"].as_str().unwrap_or("{}"))?;
+                if action["op"] == "health" {
+                    // Diagnostics must not interrupt the theme if the data disk is unavailable.
+                    if monitor.record(&action["report"]).is_err() {
+                        eprintln!("Theme health report unavailable");
+                    }
+                    checked = true;
+                    continue;
+                }
+                if action["op"] == "wallpaper" {
+                    let resized = action.get("viewport").map(Viewport::from_value);
+                    let requested_viewport = resized.unwrap_or(viewport);
+                    let blur = action["blur"].as_u64().unwrap_or(c.tab_blur.into()).min(20) as u8;
+                    let result = picture(&c, requested_viewport, resized.is_some(), blur)
+                        .map(|image| {
+                            viewport = requested_viewport;
+                            let mut reply = json!({ "id":action["id"] });
+                            reply["image"] = image;
+                            reply
+                        })
+                        .unwrap_or_else(|e| json!({ "id":action["id"], "error":e.to_string() }));
+                    s.eval(ctx, format!("window.__codexWallpaperReply({result})"))?;
+                    continue;
+                }
+                let result = (|| -> Result<Value> {
+                    let mut next = c.clone();
+                    match action["op"].as_str() {
+                        Some("export") => {
+                            fs::write("theme-export.json", serde_json::to_vec_pretty(&c)?)?;
+                            return Ok(
+                                json!({ "message": "Đã lưu theme-export.json trong project" }),
+                            );
+                        }
+                        Some("folder") => {
+                            let Some(path) = gallery::pick_folder_dialog(Some(&c.album)) else {
+                                return Ok(json!({ "cancelled": true }));
+                            };
+                            if !next.extra.contains(&path) {
+                                next.extra.push(path.clone());
+                            }
+                            next.album = path;
+                            next.index = 0;
+                        }
+                        Some("save") => {
+                            next = serde_json::from_value(action["config"].take())?;
+                            next.extra = c.extra.clone();
+                        }
+                        _ => return Err("Unknown operation".into()),
+                    }
+                    let (_, gallery) = validate(&next)?;
+                    let changed = next.album != c.album || next.index != c.index;
+                    let img = if changed || next.tab_blur != c.tab_blur {
+                        let img = picture(&next, viewport, changed, next.tab_blur)?;
+                        next.index = img["index"].as_u64().unwrap_or(0) as usize;
+                        img
+                    } else {
+                        Value::Null
+                    };
+                    persist(&next)?;
+                    c = next;
+                    let mut reply = json!({ "config": c });
+                    reply["albums"] = gallery;
+                    reply["image"] = img;
+                    Ok(reply)
+                })()
+                .unwrap_or_else(|e| json!({ "error": e.to_string() }));
+                s.eval(ctx, format!("window.__codexThemeReply({result})"))?;
+            }
+            _ => {}
+        }
+    }
+}
+
+// Only use the extracted copy. Never consult a build machine path or the caller's cwd.
+fn ensure_project_root() -> Result<()> {
+    let exe = env::current_exe()?;
+    let dir = exe.parent().ok_or("Missing executable directory")?;
+    let mut root = dir;
+    if dir.join("theme_config.json").is_file() {
+        root = dir;
+    } else if dir.ends_with("tools") {
+        root = dir.parent().ok_or("Missing package directory")?;
+    } else if dir.ends_with("target/release") || dir.ends_with("target/debug") {
+        root = dir.parent().and_then(Path::parent).ok_or("Missing source directory")?;
+    }
+    if !root.join("theme_config.json").is_file() || !root.join("themes/assets").is_dir() {
+        return Err("Extract the entire ZIP before starting. / Hay giai nen toan bo file ZIP.".into());
+    }
+    env::set_current_dir(root)?;
+    fs::create_dir_all("data")?;
+    Ok(())
+}
+
+fn read_config() -> Result<Config> {
+    let defaults = || -> Result<Config> {
+        Ok(serde_json::from_slice(&fs::read("theme_config.json")?)?)
+    };
+    if !Path::new(CONFIG).exists() {
+        let c = defaults()?;
+        validate(&c)?;
+        persist(&c)?;
+        return Ok(c);
+    }
+    let mut c: Config = serde_json::from_slice(&fs::read(CONFIG)?)?;
+    // An external album may be unplugged or an absolute path may be stale after moving.
+    if gallery::list_images_in_dir(Path::new(&c.album)).is_empty() {
+        c.album = defaults()?.album;
+        c.index = 0;
+    }
+    Ok(c)
+}
+
+pub fn check_bundle() -> Result<()> {
+    ensure_project_root()?;
+    let c = read_config()?;
+    let (presets, gallery) = validate(&c)?;
+    for name in ["wlop_corner", "wlop_ornament", "celestial_corner", "celestial_ornament"] {
+        fs::metadata(format!("themes/assets/{name}.svg"))?;
+    }
+    let _: Value = serde_json::from_slice(&fs::read("selectors.json")?)?;
+    let viewport = Viewport::from_value(&json!({"width":1920,"height":1080}));
+    let img = picture(&c, viewport, true, c.tab_blur)?;
+    println!("{}", json!({"ok":true,"presets":presets.as_object().unwrap().len(),
+        "albums":gallery.as_array().unwrap().len(),"images":img["total"],
+        "sharp":img["dataUrl"].is_string(),"soft":img["softDataUrl"].is_string()}));
+    Ok(())
+}
+
+// A portable session has a finite lifetime. Do not install a service or touch other daemons.
+pub fn run_portable(launch: impl FnOnce() -> Result<()>) -> Result<()> {
+    ensure_project_root()?;
+    if target().is_some() {
+        return Err("A Codex debug session is already active. Quit Codex from the tray and stop any other theme daemon before opening this copy.".into());
+    }
+    let c = read_config()?;
+    validate(&c)?;
+    if gallery::list_images_in_dir(Path::new(&c.album)).is_empty() {
+        return Err("No wallpaper. Add a JPG or PNG to wallpapers\\Cosmic.".into());
+    }
+    launch()?;
+    let mut connected = false;
+    let mut last_seen = Instant::now();
+    let mut failures = 0;
+    loop {
+        if let Some(url) = target() {
+            connected = true;
+            let start = Instant::now();
+            let result = run(&url, false);
+            last_seen = Instant::now();
+            if start.elapsed() > Duration::from_secs(15) || result.is_ok() { failures = 0; }
+            if let Err(error) = result {
+                failures += 1;
+                if failures >= 3 { return Err(error); }
+            }
+            thread::sleep(RETRY);
+        } else if connected && last_seen.elapsed() >= Duration::from_secs(12) {
+            return Ok(());
+        } else if !connected && last_seen.elapsed() >= Duration::from_secs(45) {
+            return Err("Quit Codex completely from the system tray and retry. Check that the installed version supports local CDP.".into());
+        } else {
+            thread::sleep(if connected { IDLE } else { Duration::from_millis(750) });
+        }
+    }
+}
+
+pub fn run_verify() -> Result<()> {
+    ensure_project_root()?;
+    run(&target().ok_or("No local Codex target")?, true)
+}
+
+pub fn run_daemon() -> Result<()> {
+    ensure_project_root()?;
+    loop {
+        if let Some(url) = target() {
+            if let Err(e) = run(&url, false) {
+                eprintln!("{e}");
+            }
+            thread::sleep(RETRY);
+        } else {
+            thread::sleep(IDLE);
+        }
+    }
+}
+
+pub fn run_cli() -> Result<()> {
+    let mode = env::args().nth(1).unwrap_or_default();
+    if mode == "verify" {
+        return run_verify();
+    }
+    if mode == "check" {
+        return check_bundle();
+    }
+    if mode != "daemon" {
+        return Err("Expected check, daemon or verify".into());
+    }
+    run_daemon()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn portable_album_and_assets_are_bundled() {
+        let c: Config = serde_json::from_str(include_str!("../theme_config.json")).unwrap();
+        assert!(c.extra.is_empty());
+        assert_eq!(Path::new(&c.album), Path::new("wallpapers/Cosmic"));
+        let (presets, _) = validate(&c).unwrap();
+        for p in presets.as_object().unwrap().values() {
+            for field in ["sticker", "cornerSvg"] {
+                if let Some(name) = p[field].as_str().filter(|name| !name.is_empty()) {
+                    assert!(Path::new("themes").join(name).is_file());
+                }
+            }
+        }
+        for name in ["Horizon.jpg", "Orbit.jpg"] {
+            assert_eq!(image::image_dimensions(Path::new(&c.album).join(name)).unwrap(), (2560, 1440));
+        }
+    }
+
+    #[test]
+    fn startup_cleanup_runs_once_after_check_or_timeout() {
+        let mut normal = Some(Instant::now());
+        assert!(!finish_startup(&mut normal, false));
+        assert!(finish_startup(&mut normal, true));
+        assert!(!finish_startup(&mut normal, true));
+        let mut hidden = Some(Instant::now() - Duration::from_secs(6));
+        assert!(finish_startup(&mut hidden, false));
+        assert!(!finish_startup(&mut hidden, true));
+    }
+
+    #[test]
+    fn only_shell() {
+        assert!(local_page("app://-/index.html#/thread"));
+        assert!(!local_page("app://-/index.html.other"));
+        assert!(!local_page("https://chatgpt.com"));
+    }
+
+    #[test]
+    fn defaults_match_catalog() {
+        let c: Config = serde_json::from_str(include_str!("../theme_config.json")).unwrap();
+        let presets: Value = serde_json::from_str(include_str!("../themes/themes.json")).unwrap();
+        assert_eq!(presets.as_object().unwrap().len(), 8);
+        assert!(presets.get(c.preset).is_some());
+    }
+
+    #[test]
+    fn tab_blur_defaults_and_rejects_out_of_range() {
+        let mut value: Value = serde_json::from_str(include_str!("../theme_config.json")).unwrap();
+        value.as_object_mut().unwrap().remove("tabBlur");
+        let mut config: Config = serde_json::from_value(value).unwrap();
+        assert_eq!(config.tab_blur, 6);
+        config.tab_blur = 21;
+        assert_eq!(validate(&config).unwrap_err().to_string(), "tabBlur must be between 0 and 20");
+    }
+    #[test]
+    fn reply_frame_defaults_and_validates() {
+        let mut value: Value = serde_json::from_str(include_str!("../theme_config.json")).unwrap();
+        value.as_object_mut().unwrap().remove("replyFrame");
+        let mut config: Config = serde_json::from_value(value).unwrap();
+        assert_eq!(config.reply_frame, "antigravity");
+        for style in ["antigravity", "bubble", "none"] {
+            assert!(valid_reply_frame(style));
+        }
+        config.reply_frame = "invalid".into();
+        assert_eq!(
+            validate(&config).unwrap_err().to_string(),
+            "replyFrame must be antigravity, bubble or none"
+        );
+    }
+
+    #[test]
+    fn reply_opacity_defaults_and_validates() {
+        let mut value: Value = serde_json::from_str(include_str!("../theme_config.json")).unwrap();
+        value.as_object_mut().unwrap().remove("replyOpacity");
+        let mut config: Config = serde_json::from_value(value).unwrap();
+        assert_eq!(config.reply_opacity, 52);
+        config.reply_opacity = 0;
+        assert!(validate(&config).is_ok());
+        config.reply_opacity = 100;
+        assert!(validate(&config).is_ok());
+        config.reply_opacity = 101;
+        assert_eq!(
+            validate(&config).unwrap_err().to_string(),
+            "replyOpacity must be between 0 and 100"
+        );
+    }
+
+    #[test]
+    fn no_live_blur() {
+        assert!(!include_str!("../engine/theme.css").contains("blur("));
+    }
+}

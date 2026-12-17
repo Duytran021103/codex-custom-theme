@@ -1,0 +1,19 @@
+CODEX CUSTOM THEME    /    Windows x64    /    v0.1.0
+
+1. Giải nén toàn bộ ZIP vào thư mục bạn có quyền ghi.
+2. Lưu công việc, thoát hẳn Codex (Quit ở khay hệ thống) và dừng bản theme cũ.
+3. Nhấp đúp Codex Theme.exe. Đọc thông báo trước khi bấm Yes.
+4. Mở chat, chọn ✧ Custom theme ở thanh bên để đổi ảnh và màu sắc.
+
+Mở lại bằng Codex Theme.exe mỗi khi muốn dùng theme.
+Xem README.md nếu cần hỗ trợ hoặc muốn gỡ.
+
+1. Extract the full ZIP into a folder you can write to.
+2. Save your work, quit Codex from the system tray and stop any old theme daemon.
+3. Open Codex Theme.exe. Read the prompt before choosing Yes.
+4. Open a chat, then choose ✧ Custom theme in the sidebar.
+
+Use Codex Theme.exe for future launches. See README.md for help and removal.
+
+Tiện ích cộng đồng chưa ký số. Chỉ dùng trên máy tin cậy.
+Unsigned community tool. Local debugging lets other local apps access the session.

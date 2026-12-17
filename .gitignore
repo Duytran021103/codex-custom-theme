@@ -1,0 +1,13 @@
+/target/
+/data/*
+!/data/README.txt
+/theme-export.json
+/theme_config.tmp
+/wallpapers/*
+!/wallpapers/Cosmic/
+/wallpapers/Cosmic/*
+!/wallpapers/Cosmic/Orbit.jpg
+!/wallpapers/Cosmic/Horizon.jpg
+*.exe
+*.lnk
+*.zip

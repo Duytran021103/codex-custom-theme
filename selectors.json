@@ -1,0 +1,103 @@
+{
+  "page": [
+    "[data-app-shell-active-page=\"true\"]",
+    "[data-app-shell-page-surface][aria-current=\"page\"]"
+  ],
+  "main": [
+    "[data-app-shell-main-surface]",
+    "main[data-codex-history-swipe-page]"
+  ],
+  "backing": [
+    "[data-app-shell-surface-backing]"
+  ],
+  "sidebar": [
+    "[data-sidebar-navigation-root]",
+    "aside [data-sidebar-flat]",
+    "[data-app-shell-left-panel-appearance] [data-slate-sidebar-content]"
+  ],
+  "navigation": [
+    "[data-sidebar-destination]",
+    "[data-app-action-sidebar-thread-row]"
+  ],
+  "titlebar": [
+    "header[data-app-shell-titlebar]",
+    "[data-app-shell-titlebar][data-app-shell-application-menu-bar]"
+  ],
+  "toolbar": [
+    "[data-app-shell-main-titlebar]",
+    "[data-app-shell-header-toolbar]",
+    "[role=\"toolbar\"][data-app-shell-focus-area=\"main\"]"
+  ],
+  "transcript": [
+    "[data-app-action-timeline-scroll]",
+    "[data-rail-chat-transcript]",
+    "[data-pip-anchor-host=\"codex-main-thread\"]"
+  ],
+  "thread": [
+    "[data-composer-placement=\"thread\"]",
+    "[data-thread-user-message-navigation-content]",
+    "[data-thread-find-composer]"
+  ],
+  "footer": [
+    "[data-thread-scroll-footer]"
+  ],
+  "home": [
+    "[data-composer-placement=\"home\"]",
+    "[data-home-feed-composer]",
+    "[data-rail-home-surface=\"home\"]",
+    "[data-home-below-composer]"
+  ],
+  "homeTab": [
+    "[data-sidebar-destination=\"builtin:home\"][aria-current=\"page\"]"
+  ],
+  "other": [
+    "[data-settings-panel]",
+    "[data-profile-scroll]",
+    "[data-space-browse]"
+  ],
+  "otherTab": [
+    "[data-sidebar-destination=\"builtin:space\"][aria-current=\"page\"]",
+    "[data-sidebar-destination=\"builtin:skills\"][aria-current=\"page\"]",
+    "[data-sidebar-destination=\"builtin:pull-requests\"][aria-current=\"page\"]",
+    "[data-sidebar-destination=\"builtin:plugins\"][aria-current=\"page\"]",
+    "[data-sidebar-destination=\"builtin:sites\"][aria-current=\"page\"]",
+    "[data-sidebar-destination=\"builtin:settings\"][aria-current=\"page\"]",
+    "[data-sidebar-destination=\"builtin:automations\"][aria-current=\"page\"]"
+  ],
+  "composer": [
+    "[data-codex-composer-root]",
+    "[data-composer-placement=\"home\"]",
+    "[data-composer-placement=\"thread\"]"
+  ],
+  "input": [
+    "[data-composer-surface-variant]",
+    "[data-composer-layout][data-composer-density]"
+  ],
+  "bubble": [
+    "[data-user-message-bubble]",
+    "[data-local-conversation-user-anchor] [data-user-message-has-prompt]"
+  ],
+  "answer": [
+    "[data-turn-response=\"answer\"]",
+    "[data-chatgpt-assistant-response][data-final-response]",
+    "[data-local-conversation-final-assistant]",
+    "[data-conversation-role=\"assistant\"][data-final-response]",
+    "[data-message-author-role=\"assistant\"]"
+  ],
+  "reply": [
+    "[data-response-body]",
+    "[data-response-update-host]",
+    "[data-completed-response-item][data-final-response]"
+  ],
+  "markdown": [
+    "[data-markdown-text-style=\"assistant-message\"]",
+    "[data-message-author-role=\"assistant\"] [data-markdown]"
+  ],
+  "exclude": [
+    "[data-turn-response=\"tool\"]",
+    "[data-tool-call]",
+    "[data-conversation-role=\"tool\"]",
+    "[data-message-author-role=\"tool\"]",
+    "[data-turn-activity-window]"
+  ]
+}

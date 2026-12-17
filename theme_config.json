@@ -1,0 +1,11 @@
+{
+  "preset": "WLOP Cosmic",
+  "album": "wallpapers\\Cosmic",
+  "index": 0,
+  "dimming": 19,
+  "tabBlur": 6,
+  "autoAccent": true,
+  "replyFrame": "bubble",
+  "replyOpacity": 45,
+  "extra": []
+}
