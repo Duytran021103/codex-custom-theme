@@ -42,7 +42,7 @@ fn dir_display_name(dir: &Path) -> String {
         .unwrap_or_else(|| dir.to_string_lossy().to_string())
 }
 
-fn canonical_key(p: &Path) -> String {
+pub(crate) fn canonical_key(p: &Path) -> String {
     let resolved = fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
     resolved.to_string_lossy().to_ascii_lowercase()
 }

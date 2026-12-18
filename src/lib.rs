@@ -64,6 +64,43 @@ fn albums(c: &Config) -> Value {
     gallery::scan_gallery(Path::new(gallery::DEFAULT_GALLERY_ROOT), &c.extra)["albums"].take()
 }
 
+fn import_config(value: Value, current: &Config) -> Result<Config> {
+    let mut next: Config = serde_json::from_value(value)
+        .map_err(|_| "Cấu hình JSON không hợp lệ. Hãy chọn tệp đã xuất từ Studio.")?;
+    // Never probe UNC shares or device paths supplied by an imported file.
+    fn local(raw: &str) -> bool {
+        let path = Path::new(raw.trim());
+        #[cfg(windows)]
+        if let Some(std::path::Component::Prefix(prefix)) = path.components().next() {
+            use std::path::Prefix;
+            return matches!(prefix.kind(), Prefix::Disk(_) | Prefix::VerbatimDisk(_))
+                && path.is_absolute();
+        }
+        !path.as_os_str().is_empty() && !raw.trim().starts_with(['\\', '/'])
+    }
+    let selected = next.album.trim();
+    if !local(selected) || !Path::new(selected).is_dir() {
+        return Err("Không tìm thấy album trên máy. Hãy kiểm tra thư mục ảnh rồi nhập lại.".into());
+    }
+    let key = gallery::canonical_key(Path::new(selected));
+    let mut folders = current.extra.clone();
+    folders.extend(next.extra.into_iter().filter(|path| local(path)));
+    folders.push(selected.to_owned());
+    // Reuse gallery ordering and canonical deduplication, preferring portable paths.
+    let gallery = gallery::scan_gallery(Path::new(gallery::DEFAULT_GALLERY_ROOT), &folders);
+    let entries = gallery["albums"].as_array().unwrap();
+    let album = entries.iter().find(|a| {
+        gallery::canonical_key(Path::new(a["path"].as_str().unwrap())) == key
+    }).ok_or("Không tìm thấy album trên máy. Hãy kiểm tra thư mục ảnh rồi nhập lại.")?;
+    if album["count"] == 0 {
+        return Err("Album đã chọn không có ảnh được hỗ trợ.".into());
+    }
+    next.album = album["path"].as_str().unwrap().to_owned();
+    next.extra = entries.iter().filter(|a| a["isExtra"] == true)
+        .map(|a| a["path"].as_str().unwrap().to_owned()).collect();
+    Ok(next)
+}
+
 fn validate(c: &Config) -> Result<(Value, Value)> {
     if !valid_reply_frame(&c.reply_frame) {
         return Err("replyFrame must be antigravity, bubble or none".into());
@@ -171,8 +208,14 @@ impl Session {
         while start.elapsed() < Duration::from_secs(12) {
             if let Some(mut m) = self.msg()? {
                 if m["id"] == self.id {
-                    if m.get("error").is_some() || m["result"].get("exceptionDetails").is_some() {
-                        return Err(format!("{method} failed: {}", m["error"]).into());
+                    if let Some(details) = m["result"].get("exceptionDetails") {
+                        let reason = details["exception"]["description"].as_str()
+                            .or_else(|| details["text"].as_str())
+                            .map(str::to_owned).unwrap_or_else(|| details.to_string());
+                        return Err(format!("{method} failed: {reason}").into());
+                    }
+                    if let Some(error) = m.get("error") {
+                        return Err(format!("{method} failed: {error}").into());
                     }
                     return Ok(m["result"].take());
                 }
@@ -345,7 +388,7 @@ fn run(url: &str, verify: bool) -> Result<()> {
                         Some("export") => {
                             fs::write("theme-export.json", serde_json::to_vec_pretty(&c)?)?;
                             return Ok(
-                                json!({ "message": "Đã lưu theme-export.json trong project" }),
+                                json!({ "message": "Đã lưu theme-export.json vào thư mục ứng dụng" }),
                             );
                         }
                         Some("folder") => {
@@ -357,6 +400,9 @@ fn run(url: &str, verify: bool) -> Result<()> {
                             }
                             next.album = path;
                             next.index = 0;
+                        }
+                        Some("import") => {
+                            next = import_config(action["config"].take(), &c)?;
                         }
                         Some("save") => {
                             next = serde_json::from_value(action["config"].take())?;
@@ -401,7 +447,7 @@ fn ensure_project_root() -> Result<()> {
         root = dir.parent().and_then(Path::parent).ok_or("Missing source directory")?;
     }
     if !root.join("theme_config.json").is_file() || !root.join("themes/assets").is_dir() {
-        return Err("Extract the entire ZIP before starting. / Hay giai nen toan bo file ZIP.".into());
+        return Err("Extract the entire ZIP before starting. / Hãy giải nén toàn bộ file ZIP.".into());
     }
     env::set_current_dir(root)?;
     fs::create_dir_all("data")?;
@@ -601,6 +647,75 @@ mod tests {
             validate(&config).unwrap_err().to_string(),
             "replyOpacity must be between 0 and 100"
         );
+    }
+
+    #[test]
+    fn import_merges_local_albums_and_keeps_portable_paths() {
+        let mut current: Config = serde_json::from_str(include_str!("../theme_config.json")).unwrap();
+        let dir = env::temp_dir().join(format!("codex-theme-import-{}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        let image = dir.join("ảnh.jpg");
+        fs::copy("wallpapers/Cosmic/Horizon.jpg", &image).unwrap();
+        let folder = dir.to_string_lossy().into_owned();
+        let mut value = serde_json::to_value(&current).unwrap();
+        value["album"] = json!(folder);
+        value["extra"] = json!([dir.join("."), dir.join("missing"), folder]);
+        let imported = import_config(value.clone(), &current).unwrap();
+        assert!(validate(&imported).is_ok());
+        assert_eq!(imported.extra.len(), 1);
+        assert_eq!(imported.album, imported.extra[0]);
+
+        value["extra"] = json!([]);
+        let from_album = import_config(value.clone(), &current).unwrap();
+        assert_eq!(from_album.extra, [folder.clone()]);
+        assert!(validate(&from_album).is_ok());
+
+        current.extra.push(folder.clone());
+        value["album"] = json!(env::current_dir().unwrap().join(&current.album));
+        value["extra"] = json!([folder, &value["album"]]);
+        let bundled = import_config(value, &current).unwrap();
+        assert_eq!(bundled.album, current.album);
+        assert_eq!(bundled.extra, current.extra);
+        assert!(validate(&bundled).is_ok());
+        fs::remove_file(image).unwrap();
+        fs::remove_dir(dir).unwrap();
+    }
+
+    #[test]
+    fn import_skips_missing_extras_but_rejects_missing_selected_album() {
+        let current: Config = serde_json::from_str(include_str!("../theme_config.json")).unwrap();
+        let mut value = serde_json::to_value(&current).unwrap();
+        value["extra"] = json!(["missing-album", "", r"\\host\share"]);
+        assert!(import_config(value.clone(), &current).unwrap().extra.is_empty());
+        for path in ["missing-album", "theme_config.json", r"\\host\share"] {
+            value["album"] = json!(path);
+            let err = import_config(value.clone(), &current).err().unwrap();
+            assert!(err.to_string().contains("Không tìm thấy album"));
+        }
+    }
+
+    #[test]
+    fn matcha_light_has_readable_surfaces() {
+        fn luminance(hex: &str, opacity: f64) -> f64 {
+            assert!(hex.starts_with('#') && hex.len() == 7);
+            let channel = |i: usize| {
+                let c = f64::from(u8::from_str_radix(&hex[i..i + 2], 16).unwrap()) * opacity / 255.;
+                if c <= 0.04045 { c / 12.92 } else { ((c + 0.055) / 1.055).powf(2.4) }
+            };
+            0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5)
+        }
+        let mut c: Config = serde_json::from_str(include_str!("../theme_config.json")).unwrap();
+        c.preset = "Kyoto Matcha Light".into();
+        c.auto_accent = false;
+        let (presets, _) = validate(&c).unwrap();
+        let preset = &presets[&c.preset];
+        assert_eq!(preset["isLight"], true);
+        let text = luminance(preset["textColor"].as_str().unwrap(), 1.);
+        // Minimum reply opacity against black is the darkest possible light surface.
+        for (field, opacity) in [("inputCardBg", 1.), ("modalBg", 1.), ("modalBg", 0.84)] {
+            let bg = luminance(preset[field].as_str().unwrap(), opacity);
+            assert!((bg + 0.05) / (text + 0.05) >= 4.5, "{field}");
+        }
     }
 
     #[test]

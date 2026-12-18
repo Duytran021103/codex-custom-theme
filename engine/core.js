@@ -152,6 +152,10 @@ function(config, albums, presets, icons, css, mountThemeShell, defaults, custom,
     }
 
     function applyAccent(preset) {
+        const light = !config.autoAccent && preset.isLight === true;
+        const wasLight = root.hasAttribute('data-cct-light');
+        root.toggleAttribute('data-cct-light', light);
+        variable('text', config.autoAccent ? '#f8fafc' : preset.textColor);
         if (!config.autoAccent) {
             writePalette({
                 primary: preset.primary,
@@ -172,7 +176,7 @@ function(config, albums, presets, icons, css, mountThemeShell, defaults, custom,
             return;
         }
         // Keep the displayed palette while a new wallpaper is being decoded.
-        if (!root.style.getPropertyValue('--cct-panel')) writePalette(paletteFromHues(220,220,260,18));
+        if (wasLight || !root.style.getPropertyValue('--cct-panel')) writePalette(paletteFromHues(220,220,260,18));
         if (!currentUrl || accentCache) return;
         const request=accentCache={url:currentUrl};
         const source=new Image();
@@ -181,6 +185,9 @@ function(config, albums, presets, icons, css, mountThemeShell, defaults, custom,
             request.palette=extractAccentPalette(source);
             if (config.autoAccent) writePalette(request.palette);
         };
+        source.onerror=()=>{
+            if (accentCache===request) accentCache=undefined;
+        };
         source.src=request.url;
     }
 
@@ -188,7 +195,7 @@ function(config, albums, presets, icons, css, mountThemeShell, defaults, custom,
         root.dataset.cctReply = config.replyFrame;
         const p=presets[config.preset];
 
-        variable('text',p.textColor);variable('dim',String(config.dimming/100));
+        variable('dim',String(config.dimming/100));
         variable('reply-alpha',(Number.isFinite(config.replyOpacity)?config.replyOpacity:52)+'%');
         variable('ornament','url("'+(icons[p.sticker]||'')+'")');variable('corner','url("'+(icons[p.cornerSvg]||'')+'")');
         applyAccent(p);
@@ -366,7 +373,7 @@ function(config, albums, presets, icons, css, mountThemeShell, defaults, custom,
         file.type='file'; file.accept='.json,application/json'; file.hidden=true;
         file.onchange=async event=>{
             if (!event.isTrusted || !file.files[0]) return;
-            try { send('save',JSON.parse(await file.files[0].text())); }
+            try { send('import',JSON.parse(await file.files[0].text())); }
             catch { status.textContent='JSON không hợp lệ'; }
             file.value='';
         };
@@ -406,7 +413,7 @@ function(config, albums, presets, icons, css, mountThemeShell, defaults, custom,
         setSoftWallpaper(null,0);
         unmountShell();
         for(const el of [style,bar,dialog])el.remove();
-        delete root.dataset.cctReply;delete root.dataset.cct;
+        delete root.dataset.cctLight;delete root.dataset.cctReply;delete root.dataset.cct;
     };
 
 }

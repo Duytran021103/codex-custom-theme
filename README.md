@@ -1,6 +1,6 @@
 # Codex Custom Theme
 
-**[Tải bản Windows x64 · Download v0.1.0 (2.42 MiB)](https://github.com/Duytran021103/codex-custom-theme/releases/download/v0.1.0/Codex-Custom-Theme-v0.1.0-windows-x64.zip)**　·　[Release notes](https://github.com/Duytran021103/codex-custom-theme/releases/tag/v0.1.0)
+**[Tải bản Windows x64 · Download v0.1.0 (2.43 MiB)](https://github.com/Duytran021103/codex-custom-theme/releases/download/v0.1.0/Codex-Custom-Theme-v0.1.0-windows-x64.zip)**　·　[Release notes](https://github.com/Duytran021103/codex-custom-theme/releases/tag/v0.1.0)
 
 [Tiếng Việt](#tiếng-việt) · [English](#english) · [Demo](#demo) · [Custom Theme Studio](#custom-theme-studio) · [SHA-256](#sha-256) · [Build from source](#build-from-source)
 
@@ -74,7 +74,7 @@ Những lần sau, mở **Codex Theme.exe** để có theme. Bạn có thể t�
 | Mang cả album theo khi di chuyển thư mục | Tạo thư mục con trong `wallpapers`, chép ảnh vào đó rồi mở lại theme. Giữ album `Cosmic` làm dự phòng. |
 | Đổi màu | Chọn preset để áp dụng ngay. Bật **Tự pha màu theo ảnh** để lấy màu từ hình nền. |
 | Đọc chat dễ hơn | Chỉnh độ tối, chọn kiểu khung và độ trong suốt câu trả lời. Chat giữ ảnh sắc nét. Các tab khác dùng ảnh mờ tạo sẵn. |
-| Sao lưu | **Xuất JSON** tạo `theme-export.json`. Khi nhập lại, cần có album tương ứng trên máy. Tệp xuất có thể chứa đường dẫn cá nhân. |
+| Sao lưu | **Xuất JSON** tạo `theme-export.json` trong thư mục ứng dụng. **Nhập JSON** gộp các thư mục ảnh có trên máy, kể cả thư mục ngoài `wallpapers`. Nếu thiếu album đang chọn, Studio giữ nguyên cấu hình hiện tại. Tệp xuất có thể chứa đường dẫn cá nhân. |
 
 ### Khi gặp lỗi
 
@@ -103,7 +103,7 @@ Personalize Codex with eight presets, two 2560 × 1440 wallpapers, automatic acc
 | **Tự pha màu theo ảnh** | Match the accent colors to the current wallpaper. Selecting a preset turns automatic colors off. |
 | **Độ tối nền** | Adjust background dimming. |
 | **Độ mờ nền tab khác** | Change how soft the background looks outside chat. |
-| **Xuất JSON / Nhập JSON** | Export or import settings. The corresponding album must be available. Exported settings may include personal paths. |
+| **Xuất JSON / Nhập JSON** | Export settings to `theme-export.json` in the app folder. Import merges available local albums, including folders outside `wallpapers`. If the selected album is missing, Studio keeps your current settings. Exported files can contain personal paths. |
 
 **Trust and privacy** · This unsigned launcher uses your existing profile and requests a random loopback debugging port. Other programs on the same computer may access your Codex session. Only use on trusted PCs. Do not forward this port or disable OS protections. Close Codex fully to end the session. The theme does not replace app files, install a service or register a startup task.
 
@@ -124,12 +124,12 @@ Kiểm tra tệp ZIP trước khi giải nén. Run PowerShell in your download f
 ```
 
 ```text
-CAC4C26F548025EF688ABFF469F7FF6BB9D29910ADA5EF7E78AF79F7F769BAA5
+57A63C73B9DE2DCA1802DE4784B8048B79D0FF27A00B7F5517D5370AA407D955
 ```
 
 ## Build from source
 
-Windows x64 with Rust stable and its linker. From this directory in PowerShell, run the following commands. The GUI launcher runs the theme for this session only. Do not run the standalone daemon alongside it.
+Windows x64 with Rust stable and its linker. For version information and DPI awareness, make `windres` (GNU) or `rc.exe` (MSVC) available when building. You can set `WINDRES` to the full GNU resource compiler path. From this directory in PowerShell, run the following commands. The GUI launcher runs the theme for this session only. Do not run the standalone daemon alongside it.
 
 ```powershell
 cargo test --locked
