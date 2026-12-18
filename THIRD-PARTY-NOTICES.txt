@@ -1093,7 +1093,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ====================================================================
-Rust standard library | see also RUST-LIBRARY.html
+Rust standard library | see also docs/licenses/RUST-LIBRARY.html
 MIT License
 
 Copyright (c) <year> <copyright holders>

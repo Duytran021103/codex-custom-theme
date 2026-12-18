@@ -147,4 +147,4 @@ The two included wallpapers are rendered by [examples/skies.rs](examples/skies.r
 
 ## Credits
 
-Community project, independent of OpenAI. Codex and ChatGPT are names of their respective products. The app and its icons are not included. The theme retains the [original MIT license](LICENSE). See [third-party notices](THIRD-PARTY-NOTICES.txt) and [Rust library credits](RUST-LIBRARY.html).
+Community project, independent of OpenAI. Codex and ChatGPT are names of their respective products. The app and its icons are not included. The theme retains the [original MIT license](LICENSE). See [third-party notices](THIRD-PARTY-NOTICES.txt) and [Rust library credits](docs/licenses/RUST-LIBRARY.html).
