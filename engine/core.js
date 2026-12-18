@@ -2,7 +2,17 @@ function(config, albums, presets, icons, css, mountThemeShell, defaults, custom,
     window.__disposeCodexTheme?.();
     const doc=document, root=doc.documentElement;
     const node=(tag,text)=>{const el=doc.createElement(tag);if(text)el.textContent=text;return el};
-    const style=node('style',css);doc.head.append(style);root.dataset.cct='';
+    const style=node('style',css);
+    style.id='cct-theme-style';
+    const mountedBody=doc.body, mountedHead=doc.head;
+    const restoreStyle=()=>{
+        if (!style.isConnected) mountedHead.append(style);
+        if (!root.hasAttribute('data-cct')) root.dataset.cct='';
+    };
+    restoreStyle();
+    const styleGuard=new MutationObserver(restoreStyle);
+    styleGuard.observe(mountedHead,{childList:true});
+    styleGuard.observe(root,{attributes:true,attributeFilter:['data-cct']});
     const bar=node('div'), dialog=node('dialog'), status=node('output');
     bar.id='cct-bar';dialog.id='cct-dialog';
     for(const el of [bar,dialog])el.className='cct-ui';
@@ -403,8 +413,24 @@ function(config, albums, presets, icons, css, mountThemeShell, defaults, custom,
     button(bar,'✧  Custom theme',()=>{render();dialog.showModal()});button(bar,'⏭',()=>moveImage(1)).title='Ảnh tiếp theo';
     doc.body.append(dialog);
     paint();
-    const unmountShell=mountThemeShell(doc,bar,dialog,render,defaults,custom,verify,upgraded);
+    const mount=(groups,preflight)=>mountThemeShell(doc,bar,dialog,render,defaults,groups,verify,preflight);
+    let unmountShell=mount(custom,upgraded);
+    window.__cctRefresh=(sheet,groups)=>{
+        if (doc.body!==mountedBody || doc.head!==mountedHead || root!==doc.documentElement) return false;
+        restoreStyle();
+        if (!dialog.isConnected) mountedBody.append(dialog);
+        if (typeof sheet==='string' && style.textContent!==sheet) style.textContent=sheet;
+        if (groups!==undefined) custom=groups;
+        if (groups!==undefined || !root.dataset.cctRoute ||
+            (bar.isConnected && !bar.parentElement?.hasAttribute('data-cct-sidebar'))) {
+            unmountShell();
+            unmountShell=mount(custom,true);
+        }
+        return !!style.sheet && !style.sheet.disabled && style.sheet.cssRules.length>0;
+    };
     window.__disposeCodexTheme=()=>{
+        delete window.__cctRefresh;
+        styleGuard.disconnect();
         if(currentUrl)URL.revokeObjectURL(currentUrl);
         currentUrl=null;accentCache=undefined;
         clearTimeout(blurTimer);clearTimeout(resizeTimer);

@@ -3,6 +3,9 @@ mod compat;
 mod gallery;
 mod wallpaper;
 mod ws;
+mod patch;
+mod runtime;
+pub use runtime::alert;
 
 use base64::{engine::general_purpose::STANDARD, Engine};
 use serde::{Deserialize, Serialize};
@@ -11,7 +14,6 @@ use std::{
     collections::VecDeque,
     env, fs,
     path::{Path, PathBuf},
-    thread,
     time::{Duration, Instant},
 };
 use wallpaper::{Viewport, Wallpaper};
@@ -154,6 +156,7 @@ fn port_paths() -> Vec<PathBuf> {
 }
 
 fn target() -> Option<String> {
+    let mut seen = Vec::new();
     for f in port_paths() {
         let Some(port) = fs::read_to_string(f)
             .ok()
@@ -161,6 +164,9 @@ fn target() -> Option<String> {
         else {
             continue;
         };
+        if port == 0 || seen.contains(&port) { continue; }
+        seen.push(port);
+        if !runtime::owns_port(port) { continue; }
         for t in cdp::fetch_targets(port, READ).unwrap_or_default() {
             if t.target_type == "page"
                 && local_page(&t.url)
@@ -318,16 +324,17 @@ fn run(url: &str, verify: bool) -> Result<()> {
         icons.insert(file, Value::String(icon));
     }
     let mut monitor = compat::Monitor::new();
+    let mut watcher = patch::Watch::new();
     let defaults: Value = serde_json::from_str(compat::DEFAULTS)?;
     let script = format!(
-        "window.__CODEX_INITIAL_GALLERY__={};({})({},{},{},{},{},({}),{},{},()=>({}),{})",
+        "window.__CODEX_INITIAL_GALLERY__={};({})({},{},{},{},{},({}),{},{},cctRepair=>({}),{})",
         picture(&c, viewport, true, c.tab_blur).unwrap_or(Value::Null),
         include_str!("../engine/core.js"),
         serde_json::to_string(&c)?,
         gallery,
         assets,
         Value::Object(icons),
-        serde_json::to_string(include_str!("../engine/theme.css"))?,
+        serde_json::to_string(&patch::css())?,
         include_str!("../engine/compat.js"),
         defaults,
         compat::selectors(&defaults),
@@ -344,6 +351,7 @@ fn run(url: &str, verify: bool) -> Result<()> {
             #[cfg(windows)]
             release_idle_pages();
         }
+        if !watcher.tick(&mut s, ctx)? { return Ok(()); }
         let m = if let Some(m) = s.events.pop_front() {
             m
         } else if let Some(m) = s.msg()? {
@@ -353,6 +361,7 @@ fn run(url: &str, verify: bool) -> Result<()> {
         };
         let p = &m["params"];
         match m["method"].as_str() {
+            Some("Inspector.detached" | "Inspector.targetCrashed") => return Ok(()),
             Some("Page.frameNavigated") if p["frame"].get("parentId").is_none() => return Ok(()),
             Some("Runtime.bindingCalled")
                 if p["executionContextId"] == ctx && p["name"] == "codexThemeActionV2" =>
@@ -490,40 +499,14 @@ pub fn check_bundle() -> Result<()> {
 }
 
 // A portable session has a finite lifetime. Do not install a service or touch other daemons.
-pub fn run_portable(launch: impl FnOnce() -> Result<()>) -> Result<()> {
+pub fn run_portable(consent: impl FnOnce() -> Result<()>) -> Result<()> {
     ensure_project_root()?;
-    if target().is_some() {
-        return Err("A Codex debug session is already active. Quit Codex from the tray and stop any other theme daemon before opening this copy.".into());
-    }
     let c = read_config()?;
     validate(&c)?;
     if gallery::list_images_in_dir(Path::new(&c.album)).is_empty() {
         return Err("No wallpaper. Add a JPG or PNG to wallpapers\\Cosmic.".into());
     }
-    launch()?;
-    let mut connected = false;
-    let mut last_seen = Instant::now();
-    let mut failures = 0;
-    loop {
-        if let Some(url) = target() {
-            connected = true;
-            let start = Instant::now();
-            let result = run(&url, false);
-            last_seen = Instant::now();
-            if start.elapsed() > Duration::from_secs(15) || result.is_ok() { failures = 0; }
-            if let Err(error) = result {
-                failures += 1;
-                if failures >= 3 { return Err(error); }
-            }
-            thread::sleep(RETRY);
-        } else if connected && last_seen.elapsed() >= Duration::from_secs(12) {
-            return Ok(());
-        } else if !connected && last_seen.elapsed() >= Duration::from_secs(45) {
-            return Err("Quit Codex completely from the system tray and retry. Check that the installed version supports local CDP.".into());
-        } else {
-            thread::sleep(if connected { IDLE } else { Duration::from_millis(750) });
-        }
-    }
+    runtime::portable(consent)
 }
 
 pub fn run_verify() -> Result<()> {
@@ -533,20 +516,16 @@ pub fn run_verify() -> Result<()> {
 
 pub fn run_daemon() -> Result<()> {
     ensure_project_root()?;
-    loop {
-        if let Some(url) = target() {
-            if let Err(e) = run(&url, false) {
-                eprintln!("{e}");
-            }
-            thread::sleep(RETRY);
-        } else {
-            thread::sleep(IDLE);
-        }
-    }
+    runtime::daemon()
 }
 
 pub fn run_cli() -> Result<()> {
     let mode = env::args().nth(1).unwrap_or_default();
+    if mode == "status" {
+        ensure_project_root()?;
+        runtime::status();
+        return Ok(());
+    }
     if mode == "verify" {
         return run_verify();
     }
@@ -554,7 +533,7 @@ pub fn run_cli() -> Result<()> {
         return check_bundle();
     }
     if mode != "daemon" {
-        return Err("Expected check, daemon or verify".into());
+        return Err("Expected check, daemon, status or verify".into());
     }
     run_daemon()
 }

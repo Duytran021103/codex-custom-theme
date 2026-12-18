@@ -21,9 +21,38 @@
         const style=getComputedStyle(e);
         return style.backgroundColor==='rgba(0, 0, 0, 0)' && style.backgroundImage==='none';
     };
+    // At most six hit tests on a settled page. Only consider opaque, neutral
+    // layout layers. Keep dialogs, content, editor controls and media intact.
+    const protectedArea='.cct-ui,dialog,[role="dialog"],[role="menu"],[role="listbox"],[popover],'+
+        '[data-cct-sidebar],[data-cct-markdown],[data-cct-reply-body],[data-cct-bubble],'+
+        '[data-cct-composer],button,a,article,pre,table,figure,form,[contenteditable="true"]';
+    const left=Math.max(0,document.querySelector('[data-cct-sidebar]')?.getBoundingClientRect().right||0);
+    const available=innerWidth-left, seen=new Set();
+    let opaquePanels=0;
+    if (page && available>240 && !document.querySelector('dialog[open],[aria-modal="true"]')) {
+        for (const y of [.14,.52,.82]) for (const x of [.16,.84]) {
+            for (const el of document.elementsFromPoint(left+available*x,innerHeight*y)) {
+                if (seen.has(el) || !el.matches('div,main,section,header')) continue;
+                seen.add(el);
+                if (!(el===page || page.contains(el)) || el.closest(protectedArea)) continue;
+                const box=el.getBoundingClientRect();
+                if (box.width<available*.82 || box.height<innerHeight*.52) continue;
+                const style=getComputedStyle(el);
+                if (style.backgroundImage!=='none' || style.opacity<.9 || style.position==='fixed') continue;
+                const rgb=/^rgb\((\d+), (\d+), (\d+)\)$/.exec(style.backgroundColor)?.slice(1).map(Number);
+                if (!rgb || Math.max(...rgb)>115 || Math.max(...rgb)-Math.min(...rgb)>24) continue;
+                if (typeof cctRepair!=='undefined' && cctRepair===true) {
+                    el.toggleAttribute('data-cct-repair',true);
+                    if (clear(el)) continue;
+                }
+                opaquePanels++;
+            }
+        }
+    }
+    const repairedPanels=page?.querySelectorAll('[data-cct-repair]').length||0;
     const backings=[...document.querySelectorAll('[data-app-shell-surface-backing],[data-cct-backing]')].filter(e=>e.getBoundingClientRect().width>0);
     const spacePanels=page?.querySelectorAll('[data-space-browse] [data-app-shell-inline-page-header] .bg-surface.min-h-full.w-full') || [];
-    const mainVisible=backings.length>0 && backings.every(clear) && [...spacePanels].every(clear);
+    const mainVisible=opaquePanels===0 && backings.length>0 && backings.every(clear) && [...spacePanels].every(clear);
     const header=page?.querySelector('header[data-app-shell-titlebar],[data-cct-titlebar]');
     const transparentHeader=!!header && clear(header);
     const bar=document.getElementById('cct-bar');
@@ -57,5 +86,5 @@
         !liveBlur && chatOk && correctImage && studioReady;
     return {ok,chatSurface,home,unknownSurface,sharpWallpaper,transparentHeader,mainVisible,controlVisible,
         wallpaper,sidebar,sidebarEdge,composer,composerFrame,composerLayersClear,studioReady,replyFrame,answers:replies.length,
-        usageWidget,userBubble,areas:areas.length,liveBlur,selectorsFallback:root.hasAttribute('data-cct-selector-fallback')};
+        usageWidget,userBubble,opaquePanels,repairedPanels,areas:areas.length,liveBlur,selectorsFallback:root.hasAttribute('data-cct-selector-fallback')};
 })()

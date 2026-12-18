@@ -15,7 +15,7 @@ function mountThemeShell(doc, bar, dialog, render, defaults, custom, verify, upg
         const valid = Array.isArray(list) && list.length > 0 && list.length <= 16 &&
             list.every(safeSelector);
         if (!valid) invalid = true;
-        rules[key] = (valid ? list : base).join(',');
+        rules[key] = (valid ? [...new Set([...list,...base])] : base).join(',');
     }
     root.toggleAttribute('data-cct-selector-fallback', invalid);
     const select = keys => keys.map(k => rules[k]).join(',');
@@ -32,7 +32,7 @@ function mountThemeShell(doc, bar, dialog, render, defaults, custom, verify, upg
     const replyAttrs = attrs(replyParts);
     const surfaceKeys = ['main','backing','composer','input','bubble','markdown'];
     const observed = attrs(structure);
-    const markers = ['clear','thread-footer','reply-body','sidebar','page','titlebar','main',
+    const markers = ['repair','clear','thread-footer','reply-body','sidebar','page','titlebar','main',
         'backing','composer','input','bubble','markdown'];
     const mark = (el, key, value=true) => el?.toggleAttribute('data-cct-'+key, value);
     const matches = (el, key) => el?.matches(rules[key]) || !!el?.querySelector(rules[key]);
@@ -97,18 +97,24 @@ function mountThemeShell(doc, bar, dialog, render, defaults, custom, verify, upg
         if (active) return active;
         // Only measure layout if the active-page marker has disappeared.
         const visible = [...doc.querySelectorAll(rules.main)].filter(e=>e.getClientRects().length);
-        if (visible.length !== 1) return null;
-        return visible[0].closest('[data-app-shell-page-surface]') || visible[0];
+        const main = visible.length===1 ? visible[0] : [...doc.querySelectorAll(rules.composer)]
+            .find(e=>e.getClientRects().length)?.closest('main');
+        return main?.closest('[data-app-shell-page-surface]') || main || null;
     }
 
     function syncShell() {
         const nextNav = doc.querySelector(rules.sidebar) ||
-            doc.querySelector(rules.navigation)?.closest('aside,nav');
+            doc.querySelector(rules.navigation)?.closest('aside,nav,[data-sidebar-flat]');
         const nextPage = findPage();
         const nextHeader = nextPage?.querySelector(rules.titlebar) ||
-            nextPage?.querySelector(rules.toolbar)?.closest('header');
-        const chat = matches(nextPage,'transcript') || matches(nextPage,'thread') || matches(nextPage,'footer');
-        const home = matches(nextPage,'home') || !!nextNav?.querySelector(rules.homeTab);
+            nextPage?.querySelector(rules.toolbar)?.closest('header') ||
+            nextPage?.querySelector('[data-app-shell-page-surface] > header,:scope > header');
+        // New chat also exposes data-thread-find-composer. A transcript or footer
+        // is stronger evidence than this shared composer marker.
+        const homeSurface = matches(nextPage,'home');
+        const chat = matches(nextPage,'transcript') || matches(nextPage,'footer') ||
+            (!homeSurface && matches(nextPage,'thread'));
+        const home = homeSurface || !!nextNav?.querySelector(rules.homeTab);
         const other = matches(nextPage,'other') || (!chat && !home && !!nextNav?.querySelector(rules.otherTab));
         const nextRoute = other ? 'other' : chat ? 'thread' : home ? 'home' : 'unknown';
         const changed = page!==nextPage || nav!==nextNav || header!==nextHeader || route!==nextRoute;
@@ -168,13 +174,22 @@ function mountThemeShell(doc, bar, dialog, render, defaults, custom, verify, upg
                     dialog.replaceChildren();
                 }
             }
-            report=verify();
+            report=verify(true);
             awaitingAnswer=route==='thread' && report.answers===0;
         } catch {
             report={ok:false,diagnosticError:true};
         }
         if ((!report.ok || report.unknownSurface) && !retried) {
-            timer=setTimeout(()=>check(true),2000);
+            timer=setTimeout(()=>{
+                // One bounded recovery pass for a partially mounted shell.
+                if (report.chatSurface && (!report.replyFrame || !report.composerFrame)) {
+                    const pending=new Set();
+                    scan(page || doc.body,pending);
+                    for (const answer of pending) markReply(answer);
+                }
+                syncShell();
+                check(true);
+            },2000);
             return;
         }
         // After a healthy thread snapshot, Rust only needs changes in health.
@@ -217,7 +232,12 @@ function mountThemeShell(doc, bar, dialog, render, defaults, custom, verify, upg
                 continue;
             }
             for (const added of record.addedNodes) {
-                if (added.nodeType===1 && scan(added,replies)) shellChanged=true;
+                if (added.nodeType!==1) continue;
+                if (scan(added,replies)) shellChanged=true;
+                // New panel wrappers can appear after the route has settled.
+                if ((target===page || target.hasAttribute('data-cct-main') ||
+                    target.hasAttribute('data-app-shell-page-surface')) && added.matches('div,main,section'))
+                    scheduleCheck();
             }
             for (const removed of record.removedNodes) {
                 if (removed.nodeType!==1) continue;

@@ -13,7 +13,7 @@ const ISSUE: &str = "last-issue.json";
 
 // No PowerShell subprocess or package-directory scanning on the daemon's idle loop.
 #[cfg(windows)]
-fn installed_version() -> Option<String> {
+pub fn installed_version() -> Option<String> {
     #[link(name = "kernel32")]
     extern "system" {
         fn GetPackagesByPackageFamily(
@@ -53,8 +53,13 @@ fn installed_version() -> Option<String> {
 }
 
 #[cfg(not(windows))]
-fn installed_version() -> Option<String> {
+pub fn installed_version() -> Option<String> {
     None
+}
+
+pub fn version_changed(version: Option<&str>) -> bool {
+    let last = read_json(&Path::new(DIRECTORY).join(STATE)).unwrap_or(Value::Null);
+    version.is_some() && last["version"].as_str().is_some_and(|old| Some(old) != version)
 }
 
 fn package_version(full: &str) -> Option<[u16; 4]> {
@@ -121,7 +126,7 @@ fn checks(input: &Value) -> Value {
             out[key] = json!(v);
         }
     }
-    for key in ["liveBlur", "areas", "answers"] {
+    for key in ["liveBlur", "areas", "answers", "opaquePanels", "repairedPanels"] {
         if let Some(n) = input[key].as_u64() {
             out[key] = json!(n.min(65535));
         }

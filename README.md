@@ -5,7 +5,7 @@
 [![Latest release](https://img.shields.io/github/v/release/Duytran021103/codex-custom-theme?label=Release&labelColor=242B3B&color=7042C1)](https://github.com/Duytran021103/codex-custom-theme/releases/latest)
 [![Total release downloads](https://img.shields.io/github/downloads/Duytran021103/codex-custom-theme/total?label=Downloads&labelColor=242B3B&color=11795B)](https://github.com/Duytran021103/codex-custom-theme/releases)
 
-**[Tải bản Windows x64 · Download v0.1.0 (2.43 MiB)](https://github.com/Duytran021103/codex-custom-theme/releases/download/v0.1.0/Codex-Custom-Theme-v0.1.0-windows-x64.zip)**　·　[Release notes](https://github.com/Duytran021103/codex-custom-theme/releases/tag/v0.1.0)
+**[Tải bản Windows x64 · Download v0.1.0 (2.47 MiB)](https://github.com/Duytran021103/codex-custom-theme/releases/download/v0.1.0/Codex-Custom-Theme-v0.1.0-windows-x64.zip)**　·　[Release notes](https://github.com/Duytran021103/codex-custom-theme/releases/tag/v0.1.0)
 
 [Tiếng Việt](#tiếng-việt) · [English](#english) · [Demo](#demo) · [Custom Theme Studio](#custom-theme-studio) · [SHA-256](#sha-256) · [Build from source](#build-from-source)
 
@@ -85,6 +85,9 @@ Những lần sau, mở **Codex Theme.exe** để có theme. Bạn có thể t�
 
 ### Khi gặp lỗi
 
+- **Sau khi Codex cập nhật** — Theme tự kết nối lại khi cổng cục bộ sẵn sàng và thử các dấu hiệu giao diện dự phòng. Nếu hiện lời nhắc, chọn **Yes**, lưu công việc rồi chọn **Quit** ở khay hệ thống trong 2 phút để mở lại một lần. Chọn **No** để giữ nguyên phiên. Theme không tự đóng Codex.
+- **Kiểm tra kết nối** — Chạy `.\tools\codex-theme.exe status` trong thư mục giải nén. `localCDP` cho biết có tìm thấy cửa sổ qua cổng cục bộ thuộc Codex hay không. Dùng `.\tools\codex-theme.exe verify` để kiểm tra giao diện khi đang mở chat.
+- **Bản vá giao diện** — Có thể thay `engine/theme.css` và `selectors.json` từ nguồn tin cậy ngay khi theme đang chạy. Theme kiểm tra thay đổi sau vài giây và có bản dự phòng tích hợp. Theme không tự tải bản vá từ mạng.
 - **Mở lên vẫn như cũ** — Kiểm tra ứng dụng đã thoát cả ở khay hệ thống, bật bí danh `chatgpt-desktop.exe` trong Windows **App execution aliases**, rồi mở đúng launcher. Đừng chạy hai bản theme cùng lúc.
 - **Cấu hình lỗi** — Thoát Codex, chờ khoảng 15 giây, đổi tên `data\theme_config.json` để giữ bản cũ, rồi mở lại. Mặc định được đọc từ `theme_config.json` ở thư mục gốc.
 - **Kiểm tra** — Trong PowerShell tại thư mục giải nén, chạy `.\tools\codex-theme.exe check` để thử đọc album và tạo cache. Khi đang mở chat, chạy `.\tools\codex-theme.exe verify`. Mong đợi `"ok": true` và `"liveBlur": 0`. Nếu cần báo lỗi, chỉ gửi phiên bản và kết quả kiểm tra đã xem lại. Giữ riêng thư mục `data` và JSON xuất ra.
@@ -118,6 +121,9 @@ Personalize Codex with eight presets, two 2560 × 1440 wallpapers, automatic acc
 
 ### Troubleshooting and removal
 
+- **After a Codex update** — The theme reconnects when local debugging becomes available and tries alternate UI selectors. If prompted, choose **Yes**, save your work and **Quit** from the tray within two minutes for a single relaunch. Choose **No** to keep the current session. The theme never closes Codex for you.
+- **Diagnostics** — From the extracted folder, run `.\tools\codex-theme.exe status` to check the installed version and local connection. Run `.\tools\codex-theme.exe verify` with a conversation open to inspect the themed UI.
+- **Local fixes** — Replace `engine/theme.css` or `selectors.json` with trusted copies while connected. The theme checks for changes every few seconds and includes built-in fallbacks. It never downloads patches automatically.
 - **No theme** — Quit Codex fully, check Windows **App execution aliases** for `chatgpt-desktop.exe` and reopen via **Codex Theme.exe**. Only one theme daemon should be active.
 - **Check the installation** — Open PowerShell in the extracted folder. Run `.\tools\codex-theme.exe check` offline, then `.\tools\codex-theme.exe verify` in a themed chat. Look for `"ok": true` and `"liveBlur": 0`.
 - **Reset** — Close Codex and rename `data\theme_config.json`. The cache and diagnostics are local to `data`. Keep that folder and exported settings private.
@@ -133,7 +139,7 @@ Kiểm tra tệp ZIP trước khi giải nén. Run PowerShell in your download f
 ```
 
 ```text
-E4415E10C186F375CF7296B4AE1433DBBF963ECFC99ABB7B6824A7551D0E41C4
+79F99BFB2A7EDFC5C32284EF74F289C8A7ED3C6E17B154AE582CBF91BE79CD38
 ```
 
 ## Build from source
@@ -152,7 +158,7 @@ Copy-Item -LiteralPath '.\target\release\codex-theme.exe' -Destination '.\tools\
 if ($LASTEXITCODE -ne 0) { throw 'Bundle check failed' }
 ```
 
-The two included wallpapers are rendered by [examples/skies.rs](examples/skies.rs). To recreate them run `cargo run --locked --release --example skies` and look in `target/skies`. The build embeds the UI scripts and CSS. Rebuild after editing them. Do not publish your working copy after using it. Attach a clean ZIP as the release asset.
+The two included wallpapers are rendered by [examples/skies.rs](examples/skies.rs). To recreate them run `cargo run --locked --release --example skies` and look in `target/skies`. Rebuild after modifying JavaScript, Rust or the embedded defaults. Local CSS and selector overrides work without recompiling. Do not publish your working copy after using it. Attach a clean ZIP as the release asset.
 
 ## Credits
 

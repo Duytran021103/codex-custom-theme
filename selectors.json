@@ -13,7 +13,8 @@
   "sidebar": [
     "[data-sidebar-navigation-root]",
     "aside [data-sidebar-flat]",
-    "[data-app-shell-left-panel-appearance] [data-slate-sidebar-content]"
+    "[data-app-shell-left-panel-appearance] [data-slate-sidebar-content]",
+    "[data-sidebar-flat]"
   ],
   "navigation": [
     "[data-sidebar-destination]",
@@ -21,7 +22,8 @@
   ],
   "titlebar": [
     "header[data-app-shell-titlebar]",
-    "[data-app-shell-titlebar][data-app-shell-application-menu-bar]"
+    "[data-app-shell-titlebar][data-app-shell-application-menu-bar]",
+    "header[data-app-shell-application-menu-bar][data-pip-obstacle]"
   ],
   "toolbar": [
     "[data-app-shell-main-titlebar]",
@@ -71,11 +73,13 @@
   ],
   "input": [
     "[data-composer-surface-variant]",
-    "[data-composer-layout][data-composer-density]"
+    "[data-composer-layout][data-composer-density]",
+    "[data-composer-layout][data-composer-radius-variant]"
   ],
   "bubble": [
     "[data-user-message-bubble]",
-    "[data-local-conversation-user-anchor] [data-user-message-has-prompt]"
+    "[data-local-conversation-user-anchor] [data-user-message-has-prompt]",
+    "[data-user-message-has-prompt=\"true\"]"
   ],
   "answer": [
     "[data-turn-response=\"answer\"]",
@@ -87,11 +91,13 @@
   "reply": [
     "[data-response-body]",
     "[data-response-update-host]",
-    "[data-completed-response-item][data-final-response]"
+    "[data-completed-response-item][data-final-response]",
+    "[data-completed-response-item][data-response-update-turn]"
   ],
   "markdown": [
     "[data-markdown-text-style=\"assistant-message\"]",
-    "[data-message-author-role=\"assistant\"] [data-markdown]"
+    "[data-message-author-role=\"assistant\"] [data-markdown]",
+    "[data-response-update-host] [data-selected-text-overlay-target]"
   ],
   "exclude": [
     "[data-turn-response=\"tool\"]",
