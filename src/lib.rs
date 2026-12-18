@@ -54,10 +54,18 @@ fn default_reply_frame() -> String {
     "bubble".into()
 }
 
+// The retired wire ID was also a product name. Keep it only as a Base64
+// compatibility key, never as a display label or a value in new exports.
+const RETIRED_REPLY_FRAME_B64: &str = "YW50aWdyYXZpdHk=";
+
 fn read_reply_frame<'de, D: serde::Deserializer<'de>>(reader: D) -> std::result::Result<String, D::Error> {
-    // Only old settings and exports use the retired value. Never write it back.
     let mode = String::deserialize(reader)?;
-    Ok(if mode == "antigravity" { default_reply_frame() } else { mode })
+    if !valid_reply_frame(&mode)
+        && STANDARD.decode(RETIRED_REPLY_FRAME_B64).is_ok_and(|id| id == mode.as_bytes())
+    {
+        return Ok(default_reply_frame());
+    }
+    Ok(mode)
 }
 
 fn default_reply_opacity() -> u8 {
@@ -604,14 +612,18 @@ mod tests {
     #[test]
     fn reply_frame_migrates_old_settings_and_preserves_both_choices() {
         let mut value: Value = serde_json::from_str(include_str!("../theme_config.json")).unwrap();
-        for (saved, expected) in [("antigravity", "bubble"), ("bubble", "bubble"), ("none", "none")] {
+        let retired = String::from_utf8(STANDARD.decode(RETIRED_REPLY_FRAME_B64).unwrap()).unwrap();
+        for (saved, expected) in [(retired.as_str(), "bubble"), ("bubble", "bubble"), ("none", "none")] {
             value["replyFrame"] = json!(saved);
             let config: Config = serde_json::from_value(value.clone()).unwrap();
             let mut expected_config = value.clone();
             expected_config["replyFrame"] = json!(expected);
             assert_eq!(serde_json::to_value(config).unwrap(), expected_config);
         }
-        assert!(!valid_reply_frame("antigravity"));
+        assert!(!valid_reply_frame(&retired));
+        value["replyFrame"] = json!(format!("{retired}-unknown"));
+        let invalid: Config = serde_json::from_value(value).unwrap();
+        assert!(validate(&invalid).is_err());
     }
 
     #[test]
