@@ -222,8 +222,14 @@ html[data-cct][data-cct-route="other"] {
 html[data-cct] body {
     background-image:var(--cct-page-shade),var(--cct-page-wallpaper)!important;
 }
+html[data-cct] [data-cct-page] [data-space-browse] [data-app-shell-inline-page-header] .bg-surface.min-h-full.w-full,
 html[data-cct] [data-cct-page] :is(.bg-surface:has(> [data-profile-scroll]),[data-settings-panel] > .flex.h-full) {
     background:transparent!important;
+}
+html[data-cct] [data-cct-page] [data-profile-scroll] [class*="showcaseEmptyState-"] {
+    background-color:var(--cct-sidebar)!important;
+    color:var(--cct-text)!important;
+    box-shadow:inset 0 0 0 1px var(--cct-divider,var(--cct-inner));
 }
 html[data-cct][data-cct-route="other"] [data-cct-titlebar] {
     background:

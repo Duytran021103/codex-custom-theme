@@ -22,7 +22,8 @@
         return style.backgroundColor==='rgba(0, 0, 0, 0)' && style.backgroundImage==='none';
     };
     const backings=[...document.querySelectorAll('[data-app-shell-surface-backing],[data-cct-backing]')].filter(e=>e.getBoundingClientRect().width>0);
-    const mainVisible=backings.length>0 && backings.every(clear);
+    const spacePanels=page?.querySelectorAll('[data-space-browse] [data-app-shell-inline-page-header] .bg-surface.min-h-full.w-full') || [];
+    const mainVisible=backings.length>0 && backings.every(clear) && [...spacePanels].every(clear);
     const header=page?.querySelector('header[data-app-shell-titlebar],[data-cct-titlebar]');
     const transparentHeader=!!header && clear(header);
     const bar=document.getElementById('cct-bar');
