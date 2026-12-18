@@ -1,5 +1,10 @@
 # Codex Custom Theme
 
+[![Rust stable](https://img.shields.io/badge/Rust-stable-B9471A?labelColor=242B3B)](#build-from-source)
+[![Windows x64](https://img.shields.io/badge/Windows-x64-0969B5?labelColor=242B3B)](#install-and-launch)
+[![Latest release](https://img.shields.io/github/v/release/Duytran021103/codex-custom-theme?label=Release&labelColor=242B3B&color=7042C1)](https://github.com/Duytran021103/codex-custom-theme/releases/latest)
+[![Total release downloads](https://img.shields.io/github/downloads/Duytran021103/codex-custom-theme/total?label=Downloads&labelColor=242B3B&color=11795B)](https://github.com/Duytran021103/codex-custom-theme/releases)
+
 **[Tải bản Windows x64 · Download v0.1.0 (2.43 MiB)](https://github.com/Duytran021103/codex-custom-theme/releases/download/v0.1.0/Codex-Custom-Theme-v0.1.0-windows-x64.zip)**　·　[Release notes](https://github.com/Duytran021103/codex-custom-theme/releases/tag/v0.1.0)
 
 [Tiếng Việt](#tiếng-việt) · [English](#english) · [Demo](#demo) · [Custom Theme Studio](#custom-theme-studio) · [SHA-256](#sha-256) · [Build from source](#build-from-source)
