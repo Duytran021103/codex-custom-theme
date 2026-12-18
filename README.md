@@ -51,6 +51,8 @@ Open **✧ Custom theme** at the top of the sidebar to change the wallpaper, pic
 
 ## Tiếng Việt
 
+[Mã Rust](src/) khởi chạy Codex, xử lý ảnh nền và lưu cấu hình. [JavaScript và CSS](engine/) hiển thị giao diện theme và bảng Custom Theme Studio.
+
 Tùy biến Codex với 8 preset, 2 hình nền 2560 × 1440, màu nhấn theo ảnh và 3 kiểu khung trả lời. Bạn cũng có thể dùng album ảnh của mình. Ảnh nền trong chat luôn sắc nét, còn các tab khác dùng ảnh mờ tạo sẵn để tránh làm mờ trực tiếp khi cuộn.
 
 **Yêu cầu** · Windows x64 và ứng dụng desktop gói **OpenAI.Codex** có bí danh `chatgpt-desktop.exe`. Phiên bản tham chiếu là `26.1212.5555.0`. Tiện ích độc lập do cộng đồng phát triển. Các bản cập nhật Codex có thể thay đổi giao diện hoặc cách mở cổng gỡ lỗi.
@@ -85,6 +87,8 @@ Những lần sau, mở **Codex Theme.exe** để có theme. Bạn có thể t�
 - **Cập nhật** — Giải nén bản mới vào thư mục khác. Chuyển album riêng và cấu hình sau khi đã sao lưu. Giữ bộ `selectors.json` đi kèm bản mới.
 
 ## English
+
+[Rust](src/) launches Codex, processes wallpapers and saves settings. [JavaScript and CSS](engine/) render the theme and Custom Theme Studio.
 
 Personalize Codex with eight presets, two 2560 × 1440 wallpapers, automatic accent colors and three reply frame styles. Chat backgrounds stay sharp. Other tabs can use a pre-rendered soft image to avoid live blur while scrolling.
 
