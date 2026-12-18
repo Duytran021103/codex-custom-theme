@@ -38,7 +38,10 @@
         typeof dialog.showModal==='function' && !!button && !button.disabled && typeof button.onclick==='function';
     const framed=e=>!!e && parseFloat(getComputedStyle(e).borderTopWidth)>0;
     const composer=any('[data-codex-composer-root],[data-cct-composer]');
-    const composerFrame=framed(page?.querySelector('[data-cct-composer] [data-cct-input]'));
+    const input=page?.querySelector('[data-cct-composer] [data-cct-input]');
+    const composerFrame=framed(input);
+    const composerLayersClear=!!input && [...input.querySelectorAll('[data-composer-body],[data-composer-trailing-controls]')]
+        .every(e=>!e.getClientRects().length || clear(e));
     const bubble=page?.querySelector('[data-user-message-bubble],[data-cct-bubble]');
     const userBubble=!!bubble;
     const replies=page ? [...page.querySelectorAll('[data-cct-reply-body]')] : [];
@@ -46,12 +49,12 @@
     const replyFrame=root.dataset.cctReply==='none'||(
         expected.every(md=>!!md.closest('[data-cct-reply-body]')) &&
         replies.every(e=>framed(e) && !e.parentElement?.closest('[data-cct-reply-body]')));
-    const chatOk=!chatSurface||(sharpWallpaper && transparentHeader && sidebarEdge && composerFrame &&
+    const chatOk=!chatSurface||(sharpWallpaper && transparentHeader && sidebarEdge && composerFrame && composerLayersClear &&
         (!bubble||framed(bubble)) && replyFrame);
     const usageWidget=any('#cct-usage');
     const ok=!unknownSurface && !usageWidget && wallpaper && mainVisible && controlVisible && sidebar && composer &&
         !liveBlur && chatOk && correctImage && studioReady;
     return {ok,chatSurface,home,unknownSurface,sharpWallpaper,transparentHeader,mainVisible,controlVisible,
-        wallpaper,sidebar,sidebarEdge,composer,composerFrame,studioReady,replyFrame,answers:replies.length,
+        wallpaper,sidebar,sidebarEdge,composer,composerFrame,composerLayersClear,studioReady,replyFrame,answers:replies.length,
         usageWidget,userBubble,areas:areas.length,liveBlur,selectorsFallback:root.hasAttribute('data-cct-selector-fallback')};
 })()

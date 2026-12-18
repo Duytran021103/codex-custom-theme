@@ -114,7 +114,7 @@ fn checks(input: &Value) -> Value {
     for key in [
         "ok", "chatSurface", "home", "unknownSurface", "sharpWallpaper", "wallpaper",
         "transparentHeader", "mainVisible", "controlVisible", "sidebar", "sidebarEdge",
-        "studioReady", "composer", "composerFrame", "userBubble", "replyFrame",
+        "studioReady", "composer", "composerFrame", "composerLayersClear", "userBubble", "replyFrame",
         "selectorsFallback", "diagnosticError",
     ] {
         if let Some(v) = input[key].as_bool() {

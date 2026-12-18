@@ -13,7 +13,7 @@ html[data-cct] body{background-image:linear-gradient(rgb(0 0 0 / var(--cct-dim))
     overflow:visible!important;
     transition:box-shadow .22s ease!important;
 }
-[data-cct] [data-cct-composer] [data-cct-input] [data-composer-trailing-controls]{
+[data-cct] [data-cct-composer] [data-cct-input] :is([data-composer-body],[data-composer-trailing-controls]){
     background-color:transparent!important;
 }
 [data-cct] [data-cct-composer] [data-cct-input]:focus-within{
