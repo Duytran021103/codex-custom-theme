@@ -2,5 +2,5 @@
 *.png binary
 *.jpg binary
 *.gif binary
-RUST-LIBRARY.html linguist-documentation
+RUST-LIBRARY.html linguist-documentation -linguist-detectable
 THIRD-PARTY-NOTICES.txt linguist-documentation
