@@ -76,7 +76,7 @@
     const userBubble=!!bubble;
     const replies=page ? [...page.querySelectorAll('[data-cct-reply-body]')] : [];
     const expected=page ? [...page.querySelectorAll('[data-turn-response="answer"] [data-markdown-text-style="assistant-message"],[data-local-conversation-final-assistant] [data-cct-markdown]')] : [];
-    const replyFrame=root.dataset.cctReply==='none'||(
+    const replyFrame=root.dataset.cctReply==='none'||(root.dataset.cctReply==='bubble' &&
         expected.every(md=>!!md.closest('[data-cct-reply-body]')) &&
         replies.every(e=>framed(e) && !e.parentElement?.closest('[data-cct-reply-body]')));
     const chatOk=!chatSurface||(sharpWallpaper && transparentHeader && sidebarEdge && composerFrame && composerLayersClear &&

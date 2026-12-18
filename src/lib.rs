@@ -38,7 +38,7 @@ struct Config {
     #[serde(default = "default_tab_blur")]
     tab_blur: u8,
     auto_accent: bool,
-    #[serde(default = "default_reply_frame")]
+    #[serde(default = "default_reply_frame", deserialize_with = "read_reply_frame")]
     reply_frame: String,
     #[serde(default = "default_reply_opacity")]
     reply_opacity: u8,
@@ -51,7 +51,13 @@ fn default_tab_blur() -> u8 {
 }
 
 fn default_reply_frame() -> String {
-    "antigravity".into()
+    "bubble".into()
+}
+
+fn read_reply_frame<'de, D: serde::Deserializer<'de>>(reader: D) -> std::result::Result<String, D::Error> {
+    // Only old settings and exports use the retired value. Never write it back.
+    let mode = String::deserialize(reader)?;
+    Ok(if mode == "antigravity" { default_reply_frame() } else { mode })
 }
 
 fn default_reply_opacity() -> u8 {
@@ -59,7 +65,7 @@ fn default_reply_opacity() -> u8 {
 }
 
 fn valid_reply_frame(value: &str) -> bool {
-    matches!(value, "antigravity" | "bubble" | "none")
+    matches!(value, "bubble" | "none")
 }
 
 fn albums(c: &Config) -> Value {
@@ -105,7 +111,7 @@ fn import_config(value: Value, current: &Config) -> Result<Config> {
 
 fn validate(c: &Config) -> Result<(Value, Value)> {
     if !valid_reply_frame(&c.reply_frame) {
-        return Err("replyFrame must be antigravity, bubble or none".into());
+        return Err("replyFrame must be bubble or none".into());
     }
     if c.reply_opacity > 100 {
         return Err("replyOpacity must be between 0 and 100".into());
@@ -596,18 +602,31 @@ mod tests {
         assert_eq!(validate(&config).unwrap_err().to_string(), "tabBlur must be between 0 and 20");
     }
     #[test]
+    fn reply_frame_migrates_old_settings_and_preserves_both_choices() {
+        let mut value: Value = serde_json::from_str(include_str!("../theme_config.json")).unwrap();
+        for (saved, expected) in [("antigravity", "bubble"), ("bubble", "bubble"), ("none", "none")] {
+            value["replyFrame"] = json!(saved);
+            let config: Config = serde_json::from_value(value.clone()).unwrap();
+            let mut expected_config = value.clone();
+            expected_config["replyFrame"] = json!(expected);
+            assert_eq!(serde_json::to_value(config).unwrap(), expected_config);
+        }
+        assert!(!valid_reply_frame("antigravity"));
+    }
+
+    #[test]
     fn reply_frame_defaults_and_validates() {
         let mut value: Value = serde_json::from_str(include_str!("../theme_config.json")).unwrap();
         value.as_object_mut().unwrap().remove("replyFrame");
         let mut config: Config = serde_json::from_value(value).unwrap();
-        assert_eq!(config.reply_frame, "antigravity");
-        for style in ["antigravity", "bubble", "none"] {
+        assert_eq!(config.reply_frame, "bubble");
+        for style in ["bubble", "none"] {
             assert!(valid_reply_frame(style));
         }
         config.reply_frame = "invalid".into();
         assert_eq!(
             validate(&config).unwrap_err().to_string(),
-            "replyFrame must be antigravity, bubble or none"
+            "replyFrame must be bubble or none"
         );
     }
 

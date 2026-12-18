@@ -314,7 +314,7 @@ function(config, albums, presets, icons, css, mountThemeShell, defaults, custom,
         choices.setAttribute('role', 'group');
         choices.setAttribute('aria-labelledby', replyLabel.id);
         for (const [mode, label] of [
-            ['antigravity','Kiểu Antigravity'], ['bubble','Giống câu hỏi'], ['none','Không khung']
+            ['bubble','Giống câu hỏi'], ['none','Không khung']
         ]) {
             const choice = button(choices, label, () => {
                 if (pending || mode === config.replyFrame) return;

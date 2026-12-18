@@ -110,13 +110,13 @@ html[data-cct-light] #cct-dialog {
 html[data-cct-light] #cct-bar button:hover {color:var(--cct-text)}
 html[data-cct-light] :is([data-cct-sidebar],[role="menubar"],[data-cct-bubble],[data-cct-input]),
 html[data-cct-light] [data-cct-input] :is(textarea,[contenteditable="true"],[role="textbox"]),
-html[data-cct-light]:is([data-cct-reply="antigravity"],[data-cct-reply="bubble"]) [data-cct-reply-body] {
+html[data-cct-light][data-cct-reply="bubble"] [data-cct-reply-body] {
     color:var(--cct-text)!important;
     --color-token-foreground:var(--cct-text);
     --color-token-description-foreground:#314e44;
 }
 html[data-cct-light] [data-cct-input] textarea::placeholder {color:#426355;opacity:1}
-html[data-cct-light]:is([data-cct-reply="antigravity"],[data-cct-reply="bubble"]) [data-cct-reply-body] :is([data-code-block],pre) {
+html[data-cct-light][data-cct-reply="bubble"] [data-cct-reply-body] :is([data-code-block],pre) {
     color:#f8fafc;
     background-color:#101f1b!important;
 }
@@ -212,9 +212,7 @@ html[data-cct] [data-cct-thread-footer]::after{
 /* Only a recognized non-chat destination may opt into the cached soft bitmap. */
 html[data-cct] {
     --cct-page-wallpaper:var(--cct-image);
-    --cct-reply-border:1px;
     --cct-reply-alpha:52%;
-    --cct-reply-border-color:color-mix(in srgb,var(--cct-secondary,var(--cct-primary)) 28%,rgba(255,255,255,.12));
     --cct-page-shade:radial-gradient(ellipse at 54% 46%,transparent 30%,rgba(2,6,16,.36) 100%),linear-gradient(rgb(0 0 0 / var(--cct-dim)),rgb(0 0 0 / var(--cct-dim)));
 }
 html[data-cct][data-cct-route="other"] {
@@ -242,9 +240,6 @@ html[data-cct] [data-app-shell-frame][data-app-shell-application-menu-bar] > div
     border-bottom:1px solid var(--cct-divider,color-mix(in srgb,var(--cct-primary) 24%,rgba(255,255,255,.10)))!important;
     box-shadow:0 4px 18px rgba(0,0,0,.24)!important;
 }
-html[data-cct][data-cct-reply="antigravity"] {
-    --cct-reply-border-color:color-mix(in srgb,var(--cct-secondary,var(--cct-primary)) 26%,rgba(255,255,255,.12));
-}
 html[data-cct][data-cct-sharp] [data-cct-titlebar] {
     background:transparent!important;
     text-shadow:0 1px 6px rgba(0,0,0,.86);
@@ -265,25 +260,16 @@ html[data-cct] .sidebar-navigation[data-slate-sidebar-content][class*="sidebar-p
     background:var(--cct-page-shade) center/cover fixed,var(--cct-page-wallpaper) center/cover fixed!important;
 }
 /* Give framed replies more room while Codex still caps the transcript to the pane. */
-html[data-cct]:is([data-cct-reply="antigravity"],[data-cct-reply="bubble"]) [data-thread-user-message-navigation-content] {
+html[data-cct][data-cct-reply="bubble"] [data-thread-user-message-navigation-content] {
     --thread-content-max-width:56rem;
 }
 /* Frame the answer body and leave turn headers, tools and actions in Codex's layout. */
-html[data-cct]:is([data-cct-reply="antigravity"],[data-cct-reply="bubble"]) [data-cct-reply-body] {
+html[data-cct][data-cct-reply="bubble"] [data-cct-reply-body] {
     box-sizing:border-box;
     min-width:0;
     max-width:100%;
     padding:14px 18px;
     overflow-wrap:anywhere;
-    border-radius:14px;
-}
-html[data-cct][data-cct-reply="antigravity"] [data-cct-reply-body] {
-    position:relative;
-    border:1px solid color-mix(in srgb,var(--cct-secondary,var(--cct-primary)) 28%,rgba(255,255,255,.14));
-    background:var(--cct-answer,color-mix(in srgb,#05070c var(--cct-reply-alpha,52%),transparent));
-    box-shadow:0 8px 26px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.09);
-}
-html[data-cct][data-cct-reply="bubble"] [data-cct-reply-body] {
     position:relative;
     border:1.5px solid transparent;
     border-radius:16px;
@@ -303,43 +289,31 @@ html[data-cct][data-cct-reply="bubble"] [data-cct-reply-body]::before {
     mask-composite:exclude;
     pointer-events:none;
 }
-html[data-cct]:is([data-cct-reply="antigravity"],[data-cct-reply="bubble"]) :is([data-cct-reply-body] [data-cct-markdown],[data-cct-reply-body][data-cct-markdown]) :is([data-markdown-table],[data-horizontal-scroll],[data-code-block],pre) {
+html[data-cct][data-cct-reply="bubble"] :is([data-cct-reply-body] [data-cct-markdown],[data-cct-reply-body][data-cct-markdown]) :is([data-markdown-table],[data-horizontal-scroll],[data-code-block],pre) {
     box-sizing:border-box;
     min-width:0;
     max-width:100%;
 }
-html[data-cct]:is([data-cct-reply="antigravity"],[data-cct-reply="bubble"]) :is([data-cct-reply-body] [data-cct-markdown],[data-cct-reply-body][data-cct-markdown]) [data-markdown-table] :is(th,td) {
+html[data-cct][data-cct-reply="bubble"] :is([data-cct-reply-body] [data-cct-markdown],[data-cct-reply-body][data-cct-markdown]) [data-markdown-table] :is(th,td) {
     white-space:normal;
     overflow-wrap:anywhere;
 }
-html[data-cct]:is([data-cct-reply="antigravity"],[data-cct-reply="bubble"]) :is([data-cct-reply-body] [data-cct-markdown],[data-cct-reply-body][data-cct-markdown]) [data-markdown-table] [data-horizontal-scroll] {
+html[data-cct][data-cct-reply="bubble"] :is([data-cct-reply-body] [data-cct-markdown],[data-cct-reply-body][data-cct-markdown]) [data-markdown-table] [data-horizontal-scroll] {
     inline-size:100%;
     margin-inline:0;
     overflow-x:auto;
 }
-html[data-cct]:is([data-cct-reply="antigravity"],[data-cct-reply="bubble"]) :is([data-cct-reply-body] [data-cct-markdown],[data-cct-reply-body][data-cct-markdown]) [data-markdown-table] {
+html[data-cct][data-cct-reply="bubble"] :is([data-cct-reply-body] [data-cct-markdown],[data-cct-reply-body][data-cct-markdown]) [data-markdown-table] {
     margin-inline:0;
     overflow:clip;
 }
-html[data-cct]:is([data-cct-reply="antigravity"],[data-cct-reply="bubble"]) :is([data-cct-reply-body] [data-cct-markdown],[data-cct-reply-body][data-cct-markdown]) pre {
+html[data-cct][data-cct-reply="bubble"] :is([data-cct-reply-body] [data-cct-markdown],[data-cct-reply-body][data-cct-markdown]) pre {
     overflow-x:auto;
-}
-html[data-cct][data-cct-reply="antigravity"] :is([data-cct-reply-body] [data-cct-markdown],[data-cct-reply-body][data-cct-markdown]) :is([data-code-block],pre) {
-    background-color:color-mix(in srgb,#02050d calc(var(--cct-reply-alpha,52%) * 0.85 + 15%),transparent);
-    border:1px solid color-mix(in srgb,var(--cct-secondary,var(--cct-primary)) 22%,rgba(255,255,255,.10));
-    border-radius:10px;
-}
-html[data-cct][data-cct-reply="antigravity"] :is([data-cct-reply-body] [data-cct-markdown],[data-cct-reply-body][data-cct-markdown]) :is(h2,h3) {
-    border-bottom:1px solid color-mix(in srgb,var(--cct-secondary,var(--cct-primary)) 22%,rgba(255,255,255,.08));
-    padding-bottom:4px;
-}
-html[data-cct][data-cct-reply="antigravity"] :is([data-cct-reply-body] [data-cct-markdown],[data-cct-reply-body][data-cct-markdown]) a {
-    color:var(--cct-secondary,var(--cct-primary));
 }
 
 /* DIL tables use full-transcript gutters outside their own viewport. */
-html[data-cct]:is([data-cct-reply="antigravity"],[data-cct-reply="bubble"]) [data-cct-reply-body] [data-dil-response] [data-d-component="table"]:has(> [data-d-table-viewport]),
-html[data-cct]:is([data-cct-reply="antigravity"],[data-cct-reply="bubble"]) [data-cct-reply-body] [data-dil-response] [data-d-table-viewport] {
+html[data-cct][data-cct-reply="bubble"] [data-cct-reply-body] [data-dil-response] [data-d-component="table"]:has(> [data-d-table-viewport]),
+html[data-cct][data-cct-reply="bubble"] [data-cct-reply-body] [data-dil-response] [data-d-table-viewport] {
     box-sizing:border-box;
     inline-size:100%;
     min-inline-size:0;
@@ -348,7 +322,7 @@ html[data-cct]:is([data-cct-reply="antigravity"],[data-cct-reply="bubble"]) [dat
     padding-inline:0;
     --table-thread-content-width:100%;
 }
-html[data-cct]:is([data-cct-reply="antigravity"],[data-cct-reply="bubble"]) [data-cct-reply-body] [data-dil-response] [data-d-table-viewport] {
+html[data-cct][data-cct-reply="bubble"] [data-cct-reply-body] [data-dil-response] [data-d-table-viewport] {
     overflow-x:auto;
 }
 #cct-dialog .studio-reply-frame {
@@ -364,8 +338,8 @@ html[data-cct]:is([data-cct-reply="antigravity"],[data-cct-reply="bubble"]) [dat
     margin:0 0 7px;
 }
 #cct-dialog .studio-reply-options {
-    display:flex;
-    flex-wrap:wrap;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
     gap:6px;
 }
 #cct-dialog .studio-reply-opacity {

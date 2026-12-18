@@ -5,22 +5,22 @@
 [![Latest release](https://img.shields.io/github/v/release/Duytran021103/codex-custom-theme?label=Release&labelColor=242B3B&color=7042C1)](https://github.com/Duytran021103/codex-custom-theme/releases/latest)
 [![Total release downloads](https://img.shields.io/github/downloads/Duytran021103/codex-custom-theme/total?label=Downloads&labelColor=242B3B&color=11795B)](https://github.com/Duytran021103/codex-custom-theme/releases)
 
-**[Tải bản Windows x64 · Download v0.1.0 (2.47 MiB)](https://github.com/Duytran021103/codex-custom-theme/releases/download/v0.1.0/Codex-Custom-Theme-v0.1.0-windows-x64.zip)**　·　[Release notes](https://github.com/Duytran021103/codex-custom-theme/releases/tag/v0.1.0)
+**[Tải bản Windows x64 · Download v0.1.0 (2.48 MiB)](https://github.com/Duytran021103/codex-custom-theme/releases/download/v0.1.0/Codex-Custom-Theme-v0.1.0-windows-x64.zip)**　·　[Release notes](https://github.com/Duytran021103/codex-custom-theme/releases/tag/v0.1.0)
 
 [Tiếng Việt](#tiếng-việt) · [English](#english) · [Demo](#demo) · [Custom Theme Studio](#custom-theme-studio) · [SHA-256](#sha-256) · [Build from source](#build-from-source)
 
 ## Demo
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/codex-theme.png">
-  <img src="docs/images/theme-demo.gif" alt="Switch from Horizon to Orbit, select Ember Crimson in Custom Theme Studio, then enable Auto-Accent to match the wallpaper again.">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/theme-studio.png">
+  <img src="docs/images/theme-demo.gif" width="540" alt="Switch from Horizon to Orbit, select Ember Crimson in Custom Theme Studio, then enable Auto-Accent to match the wallpaper again.">
 </picture>
 
 [Xem GIF · Watch demo (16 s)](docs/images/theme-demo.gif)
 
-Trong bản demo dùng hội thoại mẫu, bấm **⏭** để đổi từ Horizon sang Orbit. Chọn **Ember Crimson** để đổi viền sang cam, rồi bật **Tự pha màu theo ảnh** để lấy lại màu xanh ngọc của Orbit.
+Trong Studio, bấm **⏭ Tiếp** để đổi hình nền từ Horizon sang Orbit. Chọn **Ember Crimson** để đổi viền sang cam, rồi bật **Tự pha màu theo ảnh** để lấy lại màu xanh ngọc của Orbit.
 
-In this demo with sample chat content, **⏭** switches from Horizon to Orbit. Selecting **Ember Crimson** turns the borders orange. Turning **Auto-Accent** back on restores Orbit’s turquoise accents.
+In Studio, **⏭ Tiếp** switches the wallpaper from Horizon to Orbit. Selecting **Ember Crimson** turns the borders orange. Turning **Auto-Accent** back on restores Orbit’s turquoise accents.
 
 <details>
 <summary>Ảnh chụp giao diện Codex · Codex screenshot</summary>
@@ -35,9 +35,9 @@ In this demo with sample chat content, **⏭** switches from Horizon to Orbit. S
 
 ## Custom Theme Studio
 
-Chọn **✧ Custom theme** ở đầu thanh bên để đổi ảnh nền, chọn một trong 8 preset hoặc chỉnh khung trả lời.
+Mở **✧ Custom theme** ở đầu thanh bên. Trong **Khung câu trả lời**, chọn **Giống câu hỏi** để dùng cùng kiểu viền với tin nhắn của bạn, hoặc **Không khung** để đọc trực tiếp trên nền. Cấu hình dùng kiểu cũ sẽ tự chuyển sang **Giống câu hỏi**.
 
-Open **✧ Custom theme** at the top of the sidebar to change the wallpaper, pick one of eight presets or adjust reply frames.
+Open **✧ Custom theme** at the top of the sidebar. Under **Khung câu trả lời**, choose **Giống câu hỏi** for a frame matching your messages or **Không khung** for unframed replies. Settings that use the retired style automatically switch to **Giống câu hỏi**.
 
 <p align="center">
   <a href="docs/images/theme-studio.png">
@@ -58,7 +58,7 @@ Open **✧ Custom theme** at the top of the sidebar to change the wallpaper, pic
 
 [Mã Rust](src/) khởi chạy Codex, xử lý ảnh nền và lưu cấu hình. [JavaScript và CSS](engine/) hiển thị giao diện theme và bảng Custom Theme Studio.
 
-Tùy biến Codex với 8 preset, 2 hình nền 2560 × 1440, màu nhấn theo ảnh và 3 kiểu khung trả lời. Bạn cũng có thể dùng album ảnh của mình. Ảnh nền trong chat luôn sắc nét, còn các tab khác dùng ảnh mờ tạo sẵn để tránh làm mờ trực tiếp khi cuộn.
+Tùy biến Codex với 8 preset, 2 hình nền 2560 × 1440, màu nhấn theo ảnh và tùy chọn bật hoặc tắt khung trả lời. Bạn cũng có thể dùng album ảnh của mình. Ảnh nền trong chat luôn sắc nét, còn các tab khác dùng ảnh mờ tạo sẵn để tránh làm mờ trực tiếp khi cuộn.
 
 **Yêu cầu** · Windows x64 và ứng dụng desktop gói **OpenAI.Codex** có bí danh `chatgpt-desktop.exe`. Phiên bản tham chiếu là `26.1215.2850.0`. Tiện ích độc lập do cộng đồng phát triển. Các bản cập nhật Codex có thể thay đổi giao diện hoặc cách mở cổng gỡ lỗi.
 
@@ -98,7 +98,7 @@ Những lần sau, mở **Codex Theme.exe** để có theme. Bạn có thể t�
 
 [Rust](src/) launches Codex, processes wallpapers and saves settings. [JavaScript and CSS](engine/) render the theme and Custom Theme Studio.
 
-Personalize Codex with eight presets, two 2560 × 1440 wallpapers, automatic accent colors and three reply frame styles. Chat backgrounds stay sharp. Other tabs can use a pre-rendered soft image to avoid live blur while scrolling.
+Personalize Codex with eight presets, two 2560 × 1440 wallpapers, automatic accent colors and optional reply frames. Chat backgrounds stay sharp. Other tabs can use a pre-rendered soft image to avoid live blur while scrolling.
 
 **Requirements** · Windows x64 and the **OpenAI.Codex** desktop package with the `chatgpt-desktop.exe` alias. The reference version is `26.1215.2850.0`. This community theme has Vietnamese controls. Future desktop updates may change the UI or disable debugging.
 
@@ -139,7 +139,7 @@ Kiểm tra tệp ZIP trước khi giải nén. Run PowerShell in your download f
 ```
 
 ```text
-79F99BFB2A7EDFC5C32284EF74F289C8A7ED3C6E17B154AE582CBF91BE79CD38
+D0B1AAC5EFEEA86D529696B5BCB174A3FE19003650BE7136EC9D25A0B47FFB3A
 ```
 
 ## Build from source
