@@ -22,6 +22,10 @@ function mountThemeShell(doc, bar, dialog, render, defaults, custom, verify, upg
     const routes = select(['page','sidebar','navigation','home','homeTab','other','otherTab',
         'main','titlebar','toolbar','transcript','thread','footer','composer']);
     const replyParts = select(['answer','reply','markdown','exclude']);
+    const activity = '[data-turn-activity-window]';
+    const otherExclusions = rules.exclude.split(',').filter(s=>s!==activity).join(',');
+    const finalAnswer = '[data-turn-response="answer"],[data-local-conversation-final-assistant],'+
+        '[data-chatgpt-assistant-response][data-final-response],[data-conversation-role="assistant"][data-final-response]';
     const structure = [routes, replyParts, rules.backing, rules.bubble, rules.input].join(',');
     const attrs = selector => new Set(Array.from(selector.matchAll(/\[([\w-]+)/g), m => m[1]));
     const routeAttrs = attrs(routes);
@@ -45,9 +49,14 @@ function mountThemeShell(doc, bar, dialog, render, defaults, custom, verify, upg
     // Reconcile only the affected response, never a transcript on every streamed token.
     function markReply(answer) {
         const bodies = new Set();
-        if (answer.matches(rules.answer) && !answer.closest(rules.exclude)) {
+        // Codex 26.1215 also wraps final answers in an activity window. Only
+        // accept that outer wrapper, never a tool or an activity inside an answer.
+        const boundary = answer.closest(rules.exclude);
+        const wrappedFinal = boundary?.matches(activity) && answer.matches(finalAnswer) &&
+            (!otherExclusions || !answer.closest(otherExclusions));
+        if (answer.matches(rules.answer) && (!boundary || wrappedFinal)) {
             for (const md of answer.querySelectorAll(rules.markdown)) {
-                if (md.closest(rules.exclude) || md.closest(rules.answer) !== answer) continue;
+                if (md.closest(rules.exclude) !== boundary || md.closest(rules.answer) !== answer) continue;
                 const host = md.closest(rules.reply);
                 const body = host && answer.contains(host) ? host : md;
                 bodies.add(body);
