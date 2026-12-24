@@ -118,7 +118,7 @@ fn checks(input: &Value) -> Value {
     let mut out = json!({});
     for key in [
         "ok", "chatSurface", "home", "unknownSurface", "sharpWallpaper", "wallpaper",
-        "transparentHeader", "mainVisible", "controlVisible", "sidebar", "sidebarEdge",
+        "transparentHeader", "mainVisible", "backingClear", "controlVisible", "sidebar", "sidebarEdge",
         "studioReady", "composer", "composerFrame", "composerLayersClear", "userBubble", "replyFrame",
         "selectorsFallback", "diagnosticError",
     ] {

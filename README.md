@@ -60,7 +60,7 @@ Open **✧ Custom theme** at the top of the sidebar. Under **Khung câu trả l�
 
 Tùy biến Codex với 8 preset, 2 hình nền 2560 × 1440, màu nhấn theo ảnh và tùy chọn bật hoặc tắt khung trả lời. Bạn cũng có thể dùng album ảnh của mình. Ảnh nền trong chat luôn sắc nét, còn các tab khác dùng ảnh mờ tạo sẵn để tránh làm mờ trực tiếp khi cuộn.
 
-**Yêu cầu** · Windows x64 và ứng dụng desktop gói **OpenAI.Codex** có bí danh `chatgpt-desktop.exe`. Phiên bản tham chiếu là `26.1215.2850.0`. Tiện ích độc lập do cộng đồng phát triển. Các bản cập nhật Codex có thể thay đổi giao diện hoặc cách mở cổng gỡ lỗi.
+**Yêu cầu** · Windows x64 và ứng dụng desktop gói **OpenAI.Codex** có bí danh `chatgpt-desktop.exe`. Phiên bản tham chiếu là `26.1218.6710.0`. Tiện ích độc lập do cộng đồng phát triển. Các bản cập nhật Codex có thể thay đổi giao diện hoặc cách mở cổng gỡ lỗi.
 
 ### Mở lần đầu
 
@@ -100,7 +100,7 @@ Những lần sau, mở **Codex Theme.exe** để có theme. Bạn có thể t�
 
 Personalize Codex with eight presets, two 2560 × 1440 wallpapers, automatic accent colors and optional reply frames. Chat backgrounds stay sharp. Other tabs can use a pre-rendered soft image to avoid live blur while scrolling.
 
-**Requirements** · Windows x64 and the **OpenAI.Codex** desktop package with the `chatgpt-desktop.exe` alias. The reference version is `26.1215.2850.0`. This community theme has Vietnamese controls. Future desktop updates may change the UI or disable debugging.
+**Requirements** · Windows x64 and the **OpenAI.Codex** desktop package with the `chatgpt-desktop.exe` alias. The reference version is `26.1218.6710.0`. This community theme has Vietnamese controls. Future desktop updates may change the UI or disable debugging.
 
 ### Install and launch
 
@@ -139,7 +139,7 @@ Kiểm tra tệp ZIP trước khi giải nén. Run PowerShell in your download f
 ```
 
 ```text
-7EC0AF7AB65FCF2E2E7082F45A33A6379EE8798AA0B35F1844DACEC986E6680A
+C26CA1905CB085B63C0255C223BCFD93CA99F351E051EFD9F12761CD87C136F7
 ```
 
 ## Build from source

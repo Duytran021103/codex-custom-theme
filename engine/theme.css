@@ -195,8 +195,10 @@ html[data-cct-light][data-cct-reply="bubble"] [data-cct-reply-body] :is([data-co
     #cct-dialog .studio-footer output:not(:empty){order:3;flex-basis:100%}
     #cct-dialog .studio-player{flex-wrap:wrap}
 }
-/* Codex paints the main panel on a separate, non-interactive backing layer. */
-html[data-cct] [data-cct-backing]{background:transparent!important}
+/* Codex 26.1218 paints the pane on the backing's ::before instead of its host. */
+html[data-cct] [data-cct-backing],
+html[data-cct] [data-cct-backing]::before,
+html[data-cct] [data-cct-backing]::after{background:transparent!important}
 
 /* The renderer marks the ancestors of chat and composer surfaces. */
 html[data-cct] [data-cct-main]{

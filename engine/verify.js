@@ -17,10 +17,8 @@
     const soft=vars.getPropertyValue('--cct-soft-image').trim();
     const sharpWallpaper=!!original && bg.includes(original);
     const correctImage=chatSurface||unknownSurface||!soft ? sharpWallpaper : bg.includes(soft);
-    const clear=e=>{
-        const style=getComputedStyle(e);
-        return style.backgroundColor==='rgba(0, 0, 0, 0)' && style.backgroundImage==='none';
-    };
+    const transparent=style=>style.backgroundColor==='rgba(0, 0, 0, 0)' && style.backgroundImage==='none';
+    const clear=e=>transparent(getComputedStyle(e));
     // At most six hit tests on a settled page. Only consider opaque, neutral
     // layout layers. Keep dialogs, content, editor controls and media intact.
     const protectedArea='.cct-ui,dialog,[role="dialog"],[role="menu"],[role="listbox"],[popover],'+
@@ -52,7 +50,15 @@
     const repairedPanels=page?.querySelectorAll('[data-cct-repair]').length||0;
     const backings=[...document.querySelectorAll('[data-app-shell-surface-backing],[data-cct-backing]')].filter(e=>e.getBoundingClientRect().width>0);
     const spacePanels=page?.querySelectorAll('[data-space-browse] [data-app-shell-inline-page-header] .bg-surface.min-h-full.w-full') || [];
-    const mainVisible=opaquePanels===0 && backings.length>0 && backings.every(clear) && [...spacePanels].every(clear);
+    // Codex can paint behind the chat on a pointer-events:none pseudo-element.
+    // Hit testing and the host's own background cannot detect that layer.
+    const backingClear=backings.length>0 && backings.every(el=>clear(el) &&
+        ['::before','::after'].every(pseudo=>{
+            const style=getComputedStyle(el,pseudo);
+            return style.content==='none' || style.display==='none' || style.visibility==='hidden' ||
+                style.opacity==='0' || transparent(style);
+        }));
+    const mainVisible=opaquePanels===0 && backingClear && [...spacePanels].every(clear);
     const header=page?.querySelector('header[data-app-shell-titlebar],[data-cct-titlebar]');
     const transparentHeader=!!header && clear(header);
     const bar=document.getElementById('cct-bar');
@@ -84,7 +90,7 @@
     const usageWidget=any('#cct-usage');
     const ok=!unknownSurface && !usageWidget && wallpaper && mainVisible && controlVisible && sidebar && composer &&
         !liveBlur && chatOk && correctImage && studioReady;
-    return {ok,chatSurface,home,unknownSurface,sharpWallpaper,transparentHeader,mainVisible,controlVisible,
+    return {ok,chatSurface,home,unknownSurface,sharpWallpaper,transparentHeader,mainVisible,backingClear,controlVisible,
         wallpaper,sidebar,sidebarEdge,composer,composerFrame,composerLayersClear,studioReady,replyFrame,answers:replies.length,
         usageWidget,userBubble,opaquePanels,repairedPanels,areas:areas.length,liveBlur,selectorsFallback:root.hasAttribute('data-cct-selector-fallback')};
 })()
