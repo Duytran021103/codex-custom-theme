@@ -164,7 +164,8 @@ function mountThemeShell(doc, bar, dialog, render, defaults, custom, verify, upg
                 // Exercise the actual Studio builder without opening a modal or stealing focus.
                 try {
                     render();
-                    const ready = dialog.querySelector('#cct-dimming') &&
+                    const ready = dialog.querySelector('#cct-power[role="switch"][aria-checked="true"]') &&
+                        dialog.querySelector('#cct-dimming') &&
                         dialog.querySelector('.studio-done') && dialog.querySelector('.studio-presets button');
                     mark(dialog,'build-error',!ready);
                     preflight=!ready;

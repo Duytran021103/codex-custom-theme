@@ -15,6 +15,33 @@
     const vars=getComputedStyle(root);
     const original=vars.getPropertyValue('--cct-image').trim();
     const soft=vars.getPropertyValue('--cct-soft-image').trim();
+    const bar=document.getElementById('cct-bar');
+    const button=bar?.querySelector('button');
+    const rect=button?.getBoundingClientRect();
+    const controlVisible=!!rect && rect.width>0 && rect.height>0 &&
+        button.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2));
+    const dialog=document.getElementById('cct-dialog');
+    const studioReady=!!dialog && !dialog.hasAttribute('data-cct-build-error') &&
+        typeof dialog.showModal==='function' && !!button && !button.disabled && typeof button.onclick==='function';
+    const usageWidget=any('#cct-usage');
+    // On-demand diagnostic only. Do not store account details or depend on usage being available.
+    let nativeUsage;
+    if (typeof cctRepair==='undefined') {
+        const usage=document.querySelector('[data-sidebar-navigation-root] button[aria-label="Usage" i]');
+        const box=usage?.getBoundingClientRect();
+        nativeUsage={present:!!usage,visible:!!box && box.width>0 && box.height>0 &&
+            usage.checkVisibility({opacityProperty:true,visibilityProperty:true}),
+            clickable:!!box && !usage.disabled &&
+                usage.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2))};
+    }
+    const themeEnabled=root.hasAttribute('data-cct');
+    if (bar?.dataset.themeState==='off') {
+        const restored=!themeEnabled && !root.hasAttribute('data-cct-light') && !route && !original && !soft && !wallpaper &&
+            ![...root.style].some(key=>key.startsWith('--cct-')) &&
+            !any('[data-cct-main],[data-cct-sidebar],[data-cct-clear],[data-cct-repair],[data-cct-reply-body],[data-cct-composer],[data-cct-bubble]');
+        return {ok:restored && studioReady && controlVisible && !usageWidget,themeEnabled,restored,
+            studioReady,controlVisible,wallpaper,usageWidget,nativeUsage,liveBlur};
+    }
     const sharpWallpaper=!!original && bg.includes(original);
     const correctImage=chatSurface||unknownSurface||!soft ? sharpWallpaper : bg.includes(soft);
     const transparent=style=>style.backgroundColor==='rgba(0, 0, 0, 0)' && style.backgroundImage==='none';
@@ -61,17 +88,9 @@
     const mainVisible=opaquePanels===0 && backingClear && [...spacePanels].every(clear);
     const header=page?.querySelector('header[data-app-shell-titlebar],[data-cct-titlebar]');
     const transparentHeader=!!header && clear(header);
-    const bar=document.getElementById('cct-bar');
     const nav=bar?.closest('[data-cct-sidebar]');
     const sidebar=!!nav;
     const sidebarEdge=sidebar && getComputedStyle(nav,'::after').inlineSize==='1px';
-    const button=bar?.querySelector('button');
-    const rect=button?.getBoundingClientRect();
-    const controlVisible=!!rect && rect.width>0 && rect.height>0 &&
-        button.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2));
-    const dialog=document.getElementById('cct-dialog');
-    const studioReady=!!dialog && !dialog.hasAttribute('data-cct-build-error') &&
-        typeof dialog.showModal==='function' && !!button && !button.disabled && typeof button.onclick==='function';
     const framed=e=>!!e && parseFloat(getComputedStyle(e).borderTopWidth)>0;
     const composer=any('[data-codex-composer-root],[data-cct-composer]');
     const input=page?.querySelector('[data-cct-composer] [data-cct-input]');
@@ -87,10 +106,9 @@
         replies.every(e=>framed(e) && !e.parentElement?.closest('[data-cct-reply-body]')));
     const chatOk=!chatSurface||(sharpWallpaper && transparentHeader && sidebarEdge && composerFrame && composerLayersClear &&
         (!bubble||framed(bubble)) && replyFrame);
-    const usageWidget=any('#cct-usage');
-    const ok=!unknownSurface && !usageWidget && wallpaper && mainVisible && controlVisible && sidebar && composer &&
+    const ok=themeEnabled && !unknownSurface && !usageWidget && wallpaper && mainVisible && controlVisible && sidebar && composer &&
         !liveBlur && chatOk && correctImage && studioReady;
-    return {ok,chatSurface,home,unknownSurface,sharpWallpaper,transparentHeader,mainVisible,backingClear,controlVisible,
+    return {ok,themeEnabled,nativeUsage,chatSurface,home,unknownSurface,sharpWallpaper,transparentHeader,mainVisible,backingClear,controlVisible,
         wallpaper,sidebar,sidebarEdge,composer,composerFrame,composerLayersClear,studioReady,replyFrame,answers:replies.length,
         usageWidget,userBubble,opaquePanels,repairedPanels,areas:areas.length,liveBlur,selectorsFallback:root.hasAttribute('data-cct-selector-fallback')};
 })()

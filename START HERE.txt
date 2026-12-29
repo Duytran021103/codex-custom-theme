@@ -4,6 +4,8 @@ CODEX CUSTOM THEME    /    Windows x64    /    v0.1.0
 2. Lưu công việc, thoát hẳn Codex (Quit ở khay hệ thống) và dừng bản theme cũ.
 3. Nhấp đúp Codex Theme.exe. Đọc thông báo trước khi bấm Yes.
 4. Mở chat, chọn ✧ Custom theme ở thanh bên để đổi ảnh và màu sắc.
+5. Gạt Giao diện tùy chỉnh hoặc nhấn Ctrl + Alt + T trong Codex để bật/tắt ngay.
+   Trạng thái được lưu. Khi thấy nhãn Tắt, dùng lại phím tắt để bật.
 
 Mở lại bằng Codex Theme.exe mỗi khi muốn dùng theme.
 Xem README.md nếu cần hỗ trợ hoặc muốn gỡ.
@@ -12,6 +14,8 @@ Xem README.md nếu cần hỗ trợ hoặc muốn gỡ.
 2. Save your work, quit Codex from the system tray and stop any old theme daemon.
 3. Open Codex Theme.exe. Read the prompt before choosing Yes.
 4. Open a chat, then choose ✧ Custom theme in the sidebar.
+5. Toggle Giao diện tùy chỉnh or press Ctrl + Alt + T in Codex. The setting
+   is saved. If the sidebar shows Tắt (Off), press the shortcut to turn it back on.
 
 Use Codex Theme.exe for future launches. See README.md for help and removal.
 

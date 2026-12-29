@@ -31,6 +31,8 @@ const CONFIG: &str = r"data\theme_config.json";
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Config {
+    #[serde(default = "default_enabled")]
+    enabled: bool,
     preset: String,
     album: String,
     index: usize,
@@ -44,6 +46,10 @@ struct Config {
     reply_opacity: u8,
     #[serde(default)]
     extra: Vec<String>,
+}
+
+fn default_enabled() -> bool {
+    true
 }
 
 fn default_tab_blur() -> u8 {
@@ -307,7 +313,12 @@ fn run(url: &str, verify: bool) -> Result<()> {
         .ok_or("Missing context")?;
     drop(tree);
     if verify {
-        let v = s.eval(ctx, include_str!("../engine/verify.js").into())?;
+        let saved: Config = serde_json::from_slice(&fs::read(CONFIG)?)?;
+        let mut v = s.eval(ctx, include_str!("../engine/verify.js").into())?;
+        if v["themeEnabled"] != saved.enabled {
+            v["ok"] = json!(false);
+            v["savedEnabled"] = json!(saved.enabled);
+        }
         println!("{}", serde_json::to_string_pretty(&v)?);
         if v["ok"] != true {
             return Err("Verification failed".into());
@@ -319,7 +330,12 @@ fn run(url: &str, verify: bool) -> Result<()> {
         json!({ "name": "codexThemeActionV2", "executionContextId": ctx }),
     )?;
     let mut c = read_config()?;
-    let (assets, gallery) = validate(&c)?;
+    // Keep the shortcut and Studio available without touching wallpaper folders while off.
+    let (assets, gallery) = if c.enabled {
+        validate(&c)?
+    } else {
+        (serde_json::from_str(include_str!("../themes/themes.json"))?, json!([]))
+    };
     let mut viewport = Viewport::from_value(&s.eval(
         ctx,
         "({width:Math.ceil(innerWidth*devicePixelRatio),height:Math.ceil(innerHeight*devicePixelRatio)})".into(),
@@ -342,7 +358,7 @@ fn run(url: &str, verify: bool) -> Result<()> {
     let defaults: Value = serde_json::from_str(compat::DEFAULTS)?;
     let script = format!(
         "window.__CODEX_INITIAL_GALLERY__={};({})({},{},{},{},{},({}),{},{},cctRepair=>({}),{})",
-        picture(&c, viewport, true, c.tab_blur).unwrap_or(Value::Null),
+        if c.enabled { picture(&c, viewport, true, c.tab_blur).unwrap_or(Value::Null) } else { Value::Null },
         include_str!("../engine/core.js"),
         serde_json::to_string(&c)?,
         gallery,
@@ -391,6 +407,7 @@ fn run(url: &str, verify: bool) -> Result<()> {
                     continue;
                 }
                 if action["op"] == "wallpaper" {
+                    if !c.enabled { continue; }
                     let resized = action.get("viewport").map(Viewport::from_value);
                     let requested_viewport = resized.unwrap_or(viewport);
                     let blur = action["blur"].as_u64().unwrap_or(c.tab_blur.into()).min(20) as u8;
@@ -408,6 +425,15 @@ fn run(url: &str, verify: bool) -> Result<()> {
                 let result = (|| -> Result<Value> {
                     let mut next = c.clone();
                     match action["op"].as_str() {
+                        Some("setEnabled") => {
+                            next.enabled = action["enabled"].as_bool().ok_or("Expected enabled boolean")?;
+                            if !next.enabled {
+                                persist(&next)?;
+                                c = next;
+                                return Ok(json!({ "config": c, "albums": [] }));
+                            }
+                            restore_album(&mut next)?;
+                        }
                         Some("export") => {
                             fs::write("theme-export.json", serde_json::to_vec_pretty(&c)?)?;
                             return Ok(
@@ -434,8 +460,11 @@ fn run(url: &str, verify: bool) -> Result<()> {
                         _ => return Err("Unknown operation".into()),
                     }
                     let (_, gallery) = validate(&next)?;
-                    let changed = next.album != c.album || next.index != c.index;
-                    let img = if changed || next.tab_blur != c.tab_blur {
+                    let changed = !c.enabled || next.album != c.album || next.index != c.index;
+                    if !c.enabled && next.enabled {
+                        viewport = Viewport::from_value(&action["viewport"]);
+                    }
+                    let img = if next.enabled && (changed || next.tab_blur != c.tab_blur) {
                         let img = picture(&next, viewport, changed, next.tab_blur)?;
                         next.index = img["index"].as_u64().unwrap_or(0) as usize;
                         img
@@ -488,12 +517,18 @@ fn read_config() -> Result<Config> {
         return Ok(c);
     }
     let mut c: Config = serde_json::from_slice(&fs::read(CONFIG)?)?;
+    if c.enabled { restore_album(&mut c)?; }
+    Ok(c)
+}
+
+fn restore_album(c: &mut Config) -> Result<()> {
     // An external album may be unplugged or an absolute path may be stale after moving.
     if gallery::list_images_in_dir(Path::new(&c.album)).is_empty() {
-        c.album = defaults()?.album;
+        let fallback: Config = serde_json::from_slice(&fs::read("theme_config.json")?)?;
+        c.album = fallback.album;
         c.index = 0;
     }
-    Ok(c)
+    Ok(())
 }
 
 pub fn check_bundle() -> Result<()> {
@@ -516,6 +551,7 @@ pub fn check_bundle() -> Result<()> {
 pub fn run_portable(consent: impl FnOnce() -> Result<()>) -> Result<()> {
     ensure_project_root()?;
     let c = read_config()?;
+    if !c.enabled { return runtime::portable(consent); }
     validate(&c)?;
     if gallery::list_images_in_dir(Path::new(&c.album)).is_empty() {
         return Err("No wallpaper. Add a JPG or PNG to wallpapers\\Cosmic.".into());
@@ -598,6 +634,22 @@ mod tests {
         let presets: Value = serde_json::from_str(include_str!("../themes/themes.json")).unwrap();
         assert_eq!(presets.as_object().unwrap().len(), 8);
         assert!(presets.get(c.preset).is_some());
+    }
+
+    #[test]
+    fn enabled_defaults_on_and_round_trips_without_changing_preferences() {
+        let mut value: Value = serde_json::from_str(include_str!("../theme_config.json")).unwrap();
+        value.as_object_mut().unwrap().remove("enabled");
+        let mut c: Config = serde_json::from_value(value.clone()).unwrap();
+        assert!(c.enabled);
+        for enabled in [false, true] {
+            c.enabled = enabled;
+            value["enabled"] = json!(enabled);
+            let restored: Config = serde_json::from_slice(&serde_json::to_vec(&c).unwrap()).unwrap();
+            assert_eq!(serde_json::to_value(restored).unwrap(), value);
+        }
+        value["enabled"] = json!("false");
+        assert!(serde_json::from_value::<Config>(value).is_err());
     }
 
     #[test]

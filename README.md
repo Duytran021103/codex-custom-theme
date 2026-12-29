@@ -5,7 +5,7 @@
 [![Latest release](https://img.shields.io/github/v/release/Duytran021103/codex-custom-theme?label=Release&labelColor=242B3B&color=7042C1)](https://github.com/Duytran021103/codex-custom-theme/releases/latest)
 [![Total release downloads](https://img.shields.io/github/downloads/Duytran021103/codex-custom-theme/total?label=Downloads&labelColor=242B3B&color=11795B)](https://github.com/Duytran021103/codex-custom-theme/releases)
 
-**[Tải bản Windows x64 · Download v0.1.0 (2.48 MiB)](https://github.com/Duytran021103/codex-custom-theme/releases/download/v0.1.0/Codex-Custom-Theme-v0.1.0-windows-x64.zip)**　·　[Release notes](https://github.com/Duytran021103/codex-custom-theme/releases/tag/v0.1.0)
+**[Tải bản Windows x64 · Download v0.1.0 (2.49 MiB)](https://github.com/Duytran021103/codex-custom-theme/releases/download/v0.1.0/Codex-Custom-Theme-v0.1.0-windows-x64.zip)**　·　[Release notes](https://github.com/Duytran021103/codex-custom-theme/releases/tag/v0.1.0)
 
 [Tiếng Việt](#tiếng-việt) · [English](#english) · [Demo](#demo) · [Custom Theme Studio](#custom-theme-studio) · [SHA-256](#sha-256) · [Build from source](#build-from-source)
 
@@ -34,6 +34,12 @@ In Studio, **⏭ Tiếp** switches the wallpaper from Horizon to Orbit. Selectin
 </details>
 
 ## Custom Theme Studio
+
+**Bật hoặc tắt ngay** · Khi cửa sổ Codex đang được chọn, nhấn **Ctrl + Alt + T** hoặc mở **✧ Custom theme → Giao diện tùy chỉnh**. Thay đổi có hiệu lực ngay, không cần mở lại Codex. Khi tắt, bạn có thể bấm **✧ Custom theme** có nhãn **Tắt** để bật lại.
+
+**Toggle instantly** · With Codex focused, press **Ctrl + Alt + T** or open **✧ Custom theme → Giao diện tùy chỉnh**. No restart is needed. When the theme is off, the **✧ Custom theme** button stays in the sidebar with a **Tắt** (Off) badge so you can turn it back on.
+
+### Khung câu trả lời · Reply frames
 
 Mở **✧ Custom theme** ở đầu thanh bên. Trong **Khung câu trả lời**, chọn **Giống câu hỏi** để dùng cùng kiểu viền với tin nhắn của bạn, hoặc **Không khung** để đọc trực tiếp trên nền. Cấu hình dùng kiểu cũ sẽ tự chuyển sang **Giống câu hỏi**.
 
@@ -75,8 +81,11 @@ Những lần sau, mở **Codex Theme.exe** để có theme. Bạn có thể t�
 
 ### Chỉnh trong Studio
 
+Theme ghi nhớ trạng thái bật/tắt cùng các thiết lập trong `data\theme_config.json`. Khi tắt, Codex trở về giao diện gốc, theme giải phóng ảnh nền đang dùng và giữ lại lựa chọn ảnh, màu cùng kiểu khung. Lần sau mở bằng **Codex Theme.exe**, bạn có thể tiếp tục ở trạng thái đã lưu. Cấu hình cũ chưa có trường `enabled` sẽ mặc định bật.
+
 | Muốn làm gì | Cách làm |
 | --- | --- |
+| Bật hoặc tắt theme | Gạt **Giao diện tùy chỉnh** ở đầu Studio hoặc nhấn **Ctrl + Alt + T** trong Codex. |
 | Dùng ảnh riêng | **+ Thêm thư mục** và chọn thư mục chứa JPG, PNG, WebP, BMP hoặc GIF. Ảnh vẫn ở vị trí cũ. |
 | Mang cả album theo khi di chuyển thư mục | Tạo thư mục con trong `wallpapers`, chép ảnh vào đó rồi mở lại theme. Giữ album `Cosmic` làm dự phòng. |
 | Đổi màu | Chọn preset để áp dụng ngay. Bật **Tự pha màu theo ảnh** để lấy màu từ hình nền. |
@@ -88,10 +97,10 @@ Những lần sau, mở **Codex Theme.exe** để có theme. Bạn có thể t�
 - **Sau khi Codex cập nhật** — Theme tự kết nối lại khi cổng cục bộ sẵn sàng và thử các dấu hiệu giao diện dự phòng. Nếu hiện lời nhắc, chọn **Yes**, lưu công việc rồi chọn **Quit** ở khay hệ thống trong 2 phút để mở lại một lần. Chọn **No** để giữ nguyên phiên. Theme không tự đóng Codex.
 - **Kiểm tra kết nối** — Chạy `.\tools\codex-theme.exe status` trong thư mục giải nén. `localCDP` cho biết có tìm thấy cửa sổ qua cổng cục bộ thuộc Codex hay không. Dùng `.\tools\codex-theme.exe verify` để kiểm tra giao diện khi đang mở chat.
 - **Bản vá giao diện** — Có thể thay `engine/theme.css` và `selectors.json` từ nguồn tin cậy ngay khi theme đang chạy. Theme kiểm tra thay đổi sau vài giây và có bản dự phòng tích hợp. Theme không tự tải bản vá từ mạng.
-- **Mở lên vẫn như cũ** — Kiểm tra ứng dụng đã thoát cả ở khay hệ thống, bật bí danh `chatgpt-desktop.exe` trong Windows **App execution aliases**, rồi mở đúng launcher. Đừng chạy hai bản theme cùng lúc.
+- **Mở lên vẫn như cũ** — Nếu thấy nhãn **Tắt**, nhấn **Ctrl + Alt + T**. Nếu không thấy **✧ Custom theme**, kiểm tra ứng dụng đã thoát cả ở khay hệ thống, bật bí danh `chatgpt-desktop.exe` trong Windows **App execution aliases**, rồi mở đúng launcher. Đừng chạy hai bản theme cùng lúc.
 - **Cấu hình lỗi** — Thoát Codex, chờ khoảng 15 giây, đổi tên `data\theme_config.json` để giữ bản cũ, rồi mở lại. Mặc định được đọc từ `theme_config.json` ở thư mục gốc.
 - **Kiểm tra** — Trong PowerShell tại thư mục giải nén, chạy `.\tools\codex-theme.exe check` để thử đọc album và tạo cache. Khi đang mở chat, chạy `.\tools\codex-theme.exe verify`. Mong đợi `"ok": true` và `"liveBlur": 0`. Nếu cần báo lỗi, chỉ gửi phiên bản và kết quả kiểm tra đã xem lại. Giữ riêng thư mục `data` và JSON xuất ra.
-- **Tắt hoặc gỡ** — Thoát hẳn Codex. Sau khoảng 15 giây, mở ứng dụng bằng biểu tượng gốc. Muốn gỡ thì sao lưu ảnh của bạn trước khi xóa thư mục giải nén và lối tắt tự tạo. Launcher không sửa gói MSIX, không thay lối tắt gốc và không cài dịch vụ.
+- **Kết thúc phiên hoặc gỡ** — Công tắc chỉ tắt giao diện tùy chỉnh. Kết nối gỡ lỗi cục bộ vẫn hoạt động để có thể bật lại. Để kết thúc phiên, thoát hẳn Codex. Sau khoảng 15 giây, mở ứng dụng bằng biểu tượng gốc. Muốn gỡ thì sao lưu ảnh của bạn trước khi xóa thư mục giải nén và lối tắt tự tạo. Launcher không sửa gói MSIX, không thay lối tắt gốc và không cài dịch vụ.
 - **Cập nhật** — Giải nén bản mới vào thư mục khác. Chuyển album riêng và cấu hình sau khi đã sao lưu. Giữ bộ `selectors.json` đi kèm bản mới.
 
 ## English
@@ -109,8 +118,11 @@ Personalize Codex with eight presets, two 2560 × 1440 wallpapers, automatic acc
 3. Run **Codex Theme.exe** as your normal user. Review the first-run prompt. Use this launcher each time you want the theme.
 4. Open a chat and select **✧ Custom theme** in the sidebar. Use **⏭** to advance to the next wallpaper.
 
+Turning the theme off restores the default Codex interface and releases the wallpaper from memory. The launcher remembers the switch, wallpaper, colors and frames in `data\theme_config.json`. The next time you run **Codex Theme.exe**, it restores that state. Older settings without `enabled` default to on.
+
 | Studio control | What it does |
 | --- | --- |
+| **Giao diện tùy chỉnh** | Turn the theme on or off at the top of Studio or press **Ctrl + Alt + T** while Codex is focused. |
 | **+ Thêm thư mục** | Add a folder containing JPG, PNG, WebP, BMP or GIF images. To take an album with you, place it under `wallpapers` and restart. Keep the bundled `Cosmic` folder as a fallback. |
 | **Tự pha màu theo ảnh** | Match the accent colors to the current wallpaper. Selecting a preset turns automatic colors off. |
 | **Độ tối nền** | Adjust background dimming. |
@@ -124,10 +136,10 @@ Personalize Codex with eight presets, two 2560 × 1440 wallpapers, automatic acc
 - **After a Codex update** — The theme reconnects when local debugging becomes available and tries alternate UI selectors. If prompted, choose **Yes**, save your work and **Quit** from the tray within two minutes for a single relaunch. Choose **No** to keep the current session. The theme never closes Codex for you.
 - **Diagnostics** — From the extracted folder, run `.\tools\codex-theme.exe status` to check the installed version and local connection. Run `.\tools\codex-theme.exe verify` with a conversation open to inspect the themed UI.
 - **Local fixes** — Replace `engine/theme.css` or `selectors.json` with trusted copies while connected. The theme checks for changes every few seconds and includes built-in fallbacks. It never downloads patches automatically.
-- **No theme** — Quit Codex fully, check Windows **App execution aliases** for `chatgpt-desktop.exe` and reopen via **Codex Theme.exe**. Only one theme daemon should be active.
+- **No theme** — If the sidebar shows **Tắt**, press **Ctrl + Alt + T** to turn the theme back on. If **✧ Custom theme** is missing, quit Codex fully, check Windows **App execution aliases** for `chatgpt-desktop.exe` and reopen via **Codex Theme.exe**. Only one theme daemon should be active.
 - **Check the installation** — Open PowerShell in the extracted folder. Run `.\tools\codex-theme.exe check` offline, then `.\tools\codex-theme.exe verify` in a themed chat. Look for `"ok": true` and `"liveBlur": 0`.
 - **Reset** — Close Codex and rename `data\theme_config.json`. The cache and diagnostics are local to `data`. Keep that folder and exported settings private.
-- **Remove** — Quit Codex, wait about 15 seconds, back up personal images and remove the extracted folder and any shortcut you created. Use the original Codex icon to start normally.
+- **End the session or remove** — The switch turns off the styling. Local debugging stays active so you can switch back on. To end the session, quit Codex fully and wait about 15 seconds. Use the original Codex icon to start normally. To uninstall, back up personal images and remove the extracted folder and any shortcut you created.
 - **Update** — Extract the next version to a new folder and transfer your albums and backed-up settings. Keep the new `selectors.json`.
 
 ## SHA-256
@@ -139,7 +151,7 @@ Kiểm tra tệp ZIP trước khi giải nén. Run PowerShell in your download f
 ```
 
 ```text
-C26CA1905CB085B63C0255C223BCFD93CA99F351E051EFD9F12761CD87C136F7
+6CFCB263AF0839B583E5E2D0CC7730553B0D8E8720F3A56E4B480AF66373AB59
 ```
 
 ## Build from source

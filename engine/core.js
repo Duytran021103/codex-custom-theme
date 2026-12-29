@@ -7,18 +7,17 @@ function(config, albums, presets, icons, css, mountThemeShell, defaults, custom,
     const mountedBody=doc.body, mountedHead=doc.head;
     const restoreStyle=()=>{
         if (!style.isConnected) mountedHead.append(style);
-        if (!root.hasAttribute('data-cct')) root.dataset.cct='';
+        if (config.enabled && !root.hasAttribute('data-cct')) root.dataset.cct='';
     };
     restoreStyle();
     const styleGuard=new MutationObserver(restoreStyle);
-    styleGuard.observe(mountedHead,{childList:true});
-    styleGuard.observe(root,{attributes:true,attributeFilter:['data-cct']});
     const bar=node('div'), dialog=node('dialog'), status=node('output');
     bar.id='cct-bar';dialog.id='cct-dialog';
     for(const el of [bar,dialog])el.className='cct-ui';
     const variable=(name,value)=>root.style.setProperty('--cct-'+name,value);
     let currentUrl, currentPath, softUrl, accentCache, blurTimer, resizeTimer;
-    let pending=false, wallpaperRequest=0;
+    let pending=false, queuedToggle=false, wallpaperRequest=0;
+    let unmountShell, entryTimer;
     const viewport = () => ({
         width:Math.ceil(innerWidth*devicePixelRatio),
         height:Math.ceil(innerHeight*devicePixelRatio)
@@ -55,6 +54,7 @@ function(config, albums, presets, icons, css, mountThemeShell, defaults, custom,
     }
 
     function requestWallpaper(blur, size) {
+        if (!config.enabled) return;
         const id=++wallpaperRequest;
         if (!size && blur === 0) {
             setSoftWallpaper(null,0);
@@ -82,9 +82,6 @@ function(config, albums, presets, icons, css, mountThemeShell, defaults, custom,
             if (!pending && viewportKey(size)!==loadedViewport) requestWallpaper(config.tabBlur,size);
         },350);
     }
-    window.addEventListener('resize',scheduleResize);
-    if (window.__CODEX_INITIAL_GALLERY__) showWallpaper(window.__CODEX_INITIAL_GALLERY__,config.tabBlur);
-    delete window.__CODEX_INITIAL_GALLERY__;
 
     function paletteFromHues(ambientHue, popHue, secondaryHue, saturation) {
         const sat = Math.min(saturation, 78);
@@ -214,11 +211,24 @@ function(config, albums, presets, icons, css, mountThemeShell, defaults, custom,
         if(pending)return;
         pending=true;
         clearTimeout(blurTimer);
+        clearTimeout(resizeTimer);
         ++wallpaperRequest;
         status.textContent='Đang lưu…';
-        window.codexThemeActionV2(JSON.stringify({op,config:next}));
+        const action=op==='setEnabled' ? {op,enabled:!config.enabled,viewport:viewport()} : {op,config:next};
+        window.codexThemeActionV2(JSON.stringify(action));
     }
     function save(diff){send('save',{...config,...diff})}
+    function toggleTheme(){
+        if (pending) { queuedToggle=!queuedToggle; return; }
+        send('setEnabled');
+    }
+    function onShortcut(event){
+        if (!event.isTrusted || event.isComposing || event.code!=='KeyT' || !event.ctrlKey ||
+            !event.altKey || event.shiftKey || event.metaKey || event.getModifierState('AltGraph')) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (!event.repeat) toggleTheme();
+    }
     function moveImage(step) {
         const album = albums.find(item => item.path === config.album);
         const total = album?.files.length || 0;
@@ -243,6 +253,16 @@ function(config, albums, presets, icons, css, mountThemeShell, defaults, custom,
         part(heading, 'h3', '', title);
         return {card, heading};
     }
+    function switchControl(row, labelId, enabled, action) {
+        const toggle=button(row,'',action);
+        toggle.className='studio-switch';
+        toggle.setAttribute('role','switch');
+        toggle.setAttribute('aria-labelledby',labelId);
+        toggle.setAttribute('aria-checked',String(enabled));
+        part(toggle,'span','',enabled ? 'Đang bật' : 'Đang tắt');
+        part(toggle,'span','studio-track').setAttribute('aria-hidden','true');
+        return toggle;
+    }
     function render() {
         const scroll = dialog.querySelector('.studio-body')?.scrollTop || 0;
         const focusIndex = [...dialog.querySelectorAll('button,input')].indexOf(doc.activeElement);
@@ -250,11 +270,30 @@ function(config, albums, presets, icons, css, mountThemeShell, defaults, custom,
         dialog.setAttribute('aria-labelledby', 'cct-title');
         const header = part(dialog, 'header', 'studio-head');
         part(header, 'h2', '', '✧ Custom Theme Studio').id = 'cct-title';
-        part(header, 'span', 'studio-pill', config.preset);
+        part(header, 'span', 'studio-pill', config.enabled ? config.preset : 'Mặc định');
         const close = button(header, '✕', () => dialog.close());
         close.className = 'studio-close';
         close.setAttribute('aria-label', 'Đóng');
         const body = part(dialog, 'div', 'studio-body');
+        const power=part(body,'section','studio-card studio-row studio-power');
+        const caption=part(power,'div','');
+        part(caption,'strong','','Giao diện tùy chỉnh').id='cct-power-label';
+        const keys=part(caption,'p','','Phím tắt ');
+        part(keys,'kbd','','Ctrl + Alt + T');
+        const master=switchControl(power,'cct-power-label',config.enabled,toggleTheme);
+        master.id='cct-power';
+        master.setAttribute('aria-keyshortcuts','Control+Alt+T');
+        if (config.enabled) renderOptions(body);
+        else part(body,'p','studio-paused','Đang dùng giao diện gốc của Codex. Ảnh nền và các tùy chỉnh của bạn đã được lưu.');
+        const footer = part(dialog,'footer','studio-footer');
+        if (config.enabled) renderFiles(footer);
+        footer.append(status);
+        button(footer,'Đóng',()=>dialog.close()).className='studio-done';
+        body.scrollTop=scroll;
+        if (dialog.open && focusIndex>=0)
+            (dialog.querySelectorAll('button,input')[focusIndex] || master).focus({preventScroll:true});
+    }
+    function renderOptions(body) {
         const appearance = section(body, 'Giao diện & độ tối').card;
         const caption = part(appearance, 'div', 'studio-row');
         const label = part(caption, 'label', '', 'Độ tối nền');
@@ -300,13 +339,7 @@ function(config, albums, presets, icons, css, mountThemeShell, defaults, custom,
         const copy = part(accent, 'div', '');
         part(copy, 'strong', '', 'Tự pha màu theo ảnh').id = 'cct-accent-label';
         part(copy, 'p', '', 'Lấy màu nhấn từ ảnh nền đang hiển thị.');
-        const toggle = button(accent, '', () => save({autoAccent: !config.autoAccent}));
-        toggle.className = 'studio-switch';
-        toggle.setAttribute('role','switch');
-        toggle.setAttribute('aria-labelledby','cct-accent-label');
-        toggle.setAttribute('aria-checked', String(config.autoAccent));
-        part(toggle, 'span', '', config.autoAccent ? 'Đang bật' : 'Đang tắt');
-        part(toggle, 'span', 'studio-track');
+        switchControl(accent,'cct-accent-label',config.autoAccent,()=>save({autoAccent:!config.autoAccent}));
         const replyFrame = part(appearance, 'div', 'studio-reply-frame');
         const replyLabel = part(replyFrame, 'span', 'studio-reply-label', 'Khung câu trả lời');
         replyLabel.id = 'cct-reply-frame-label';
@@ -376,7 +409,8 @@ function(config, albums, presets, icons, css, mountThemeShell, defaults, custom,
         part(player,'small','',files.length ? (config.index+1)+'/'+files.length : '0/0');
         button(player,'⏮ Trước',()=>moveImage(-1)).disabled = files.length<2;
         button(player,'⏭ Tiếp',()=>moveImage(1)).disabled = files.length<2;
-        const footer = part(dialog,'footer','studio-footer');
+    }
+    function renderFiles(footer) {
         const actions = part(footer,'div','studio-actions');
         button(actions,'Xuất JSON',()=>send('export'));
         const file = node('input');
@@ -389,57 +423,103 @@ function(config, albums, presets, icons, css, mountThemeShell, defaults, custom,
         };
         actions.append(file);
         button(actions,'Nhập JSON',()=>file.click());
-        footer.append(status);
-        button(footer,'Đóng',()=>dialog.close()).className='studio-done';
-        body.scrollTop=scroll;
-        if (dialog.open && focusIndex>=0)
-            dialog.querySelectorAll('button,input')[focusIndex]?.focus({preventScroll:true});
+    }
+    const openStudio=button(bar,'✧  Custom theme',()=>{render();dialog.showModal()});
+    openStudio.title='Custom Theme Studio · Ctrl + Alt + T';
+    const nextImage=button(bar,'⏭',()=>moveImage(1));
+    nextImage.title='Ảnh tiếp theo';
+    doc.body.append(dialog);
+    const mount=preflight=>mountThemeShell(doc,bar,dialog,render,defaults,custom,verify,preflight);
+
+    // Leave only the entry point and shortcut. The normal daemon heartbeat
+    // also restores the entry if Codex replaced its sidebar while paused.
+    function attachEntry(retries=0) {
+        if (config.enabled || bar.isConnected) return;
+        const nav=doc.querySelector(defaults.sidebar.join(',')) ||
+            doc.querySelector(defaults.navigation.join(','))?.closest('aside,nav,[data-sidebar-flat]');
+        if (nav) nav.prepend(bar);
+        else if (retries) entryTimer=setTimeout(()=>attachEntry(retries-1),750);
+    }
+    function releaseTheme() {
+        styleGuard.disconnect();
+        clearTimeout(entryTimer);
+        clearTimeout(blurTimer);
+        clearTimeout(resizeTimer);
+        window.removeEventListener('resize',scheduleResize);
+        ++wallpaperRequest;
+        delete window.__codexWallpaperReply;
+        unmountShell?.();
+        unmountShell=undefined;
+        if (currentUrl) URL.revokeObjectURL(currentUrl);
+        currentUrl=currentPath=accentCache=undefined;
+        setSoftWallpaper(null,0);
+        for (const key of [...root.style]) if (key.startsWith('--cct-')) root.style.removeProperty(key);
+        delete root.dataset.cctLight;
+        delete root.dataset.cctReply;
+        delete root.dataset.cct;
+    }
+    function setMode(image,preflight=false) {
+        bar.dataset.themeState=config.enabled ? 'on' : 'off';
+        nextImage.disabled=!config.enabled;
+        if (!config.enabled) {
+            releaseTheme();
+            attachEntry(12);
+            return;
+        }
+        clearTimeout(entryTimer);
+        restoreStyle();
+        styleGuard.observe(mountedHead,{childList:true});
+        styleGuard.observe(root,{attributes:true,attributeFilter:['data-cct']});
+        window.addEventListener('resize',scheduleResize);
+        if (image) showWallpaper(image,config.tabBlur);
+        paint();
+        unmountShell=mount(preflight);
     }
     window.__codexThemeReply=result=>{
         pending=false;
         status.textContent=result.error||result.message||'';
         if (result.config) {
+            const transition=config.enabled!==result.config.enabled;
             config=result.config;
             albums=result.albums;
-            if (result.image) showWallpaper(result.image,config.tabBlur);
-            paint();
-        } else if (result.error) {
+            if (transition) setMode(result.image);
+            else if (config.enabled) {
+                if (result.image) showWallpaper(result.image,config.tabBlur);
+                paint();
+            }
+        } else if (result.error && config.enabled) {
             paint();
         }
-        if (softBlur!==config.tabBlur) requestWallpaper(config.tabBlur);
-        scheduleResize();
+        if (config.enabled) {
+            if (softBlur!==config.tabBlur) requestWallpaper(config.tabBlur);
+            scheduleResize();
+        }
         if(dialog.open)render();
+        if (queuedToggle) { queuedToggle=false; toggleTheme(); }
     };
-    button(bar,'✧  Custom theme',()=>{render();dialog.showModal()});button(bar,'⏭',()=>moveImage(1)).title='Ảnh tiếp theo';
-    doc.body.append(dialog);
-    paint();
-    const mount=(groups,preflight)=>mountThemeShell(doc,bar,dialog,render,defaults,groups,verify,preflight);
-    let unmountShell=mount(custom,upgraded);
+    setMode(window.__CODEX_INITIAL_GALLERY__,upgraded);
+    delete window.__CODEX_INITIAL_GALLERY__;
+    window.addEventListener('keydown',onShortcut,true);
     window.__cctRefresh=(sheet,groups)=>{
         if (doc.body!==mountedBody || doc.head!==mountedHead || root!==doc.documentElement) return false;
         restoreStyle();
         if (!dialog.isConnected) mountedBody.append(dialog);
         if (typeof sheet==='string' && style.textContent!==sheet) style.textContent=sheet;
         if (groups!==undefined) custom=groups;
-        if (groups!==undefined || !root.dataset.cctRoute ||
+        if (!config.enabled) attachEntry();
+        else if (groups!==undefined || !root.dataset.cctRoute ||
             (bar.isConnected && !bar.parentElement?.hasAttribute('data-cct-sidebar'))) {
             unmountShell();
-            unmountShell=mount(custom,true);
+            unmountShell=mount(true);
         }
         return !!style.sheet && !style.sheet.disabled && style.sheet.cssRules.length>0;
     };
     window.__disposeCodexTheme=()=>{
         delete window.__cctRefresh;
-        styleGuard.disconnect();
-        if(currentUrl)URL.revokeObjectURL(currentUrl);
-        currentUrl=null;accentCache=undefined;
-        clearTimeout(blurTimer);clearTimeout(resizeTimer);
-        window.removeEventListener('resize',scheduleResize);
-        ++wallpaperRequest;
-        setSoftWallpaper(null,0);
-        unmountShell();
+        delete window.__codexThemeReply;
+        window.removeEventListener('keydown',onShortcut,true);
+        releaseTheme();
         for(const el of [style,bar,dialog])el.remove();
-        delete root.dataset.cctLight;delete root.dataset.cctReply;delete root.dataset.cct;
     };
 
 }

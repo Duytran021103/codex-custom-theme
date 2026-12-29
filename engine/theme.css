@@ -53,6 +53,24 @@ html[data-cct][data-codex-window-type="electron"] [data-app-shell-frame][data-ap
 }
 
 .cct-ui{color:var(--cct-text);font:inherit}
+/* Paused Studio stays usable without applying any theme colors to Codex. */
+html:not([data-cct]) #cct-dialog {
+    --cct-panel:#15191f;--cct-primary:#8bd4f9;--cct-secondary:#b7afff;
+    --cct-inner:#ffffff26;--cct-glow:#0000;
+}
+#cct-bar[data-theme-state="off"] {
+    background:transparent;border-color:transparent;box-shadow:none;
+}
+#cct-bar[data-theme-state="off"] button:first-child {
+    display:flex;align-items:center;justify-content:space-between;gap:6px;
+    color:inherit;box-shadow:none;
+}
+#cct-bar[data-theme-state="off"] button:first-child:hover {background:color-mix(in srgb,currentColor 8%,transparent)}
+#cct-bar[data-theme-state="off"] button:first-child::after {
+    content:"Tắt";font-size:11px;padding:1px 7px;border-radius:12px;
+    background:color-mix(in srgb,currentColor 10%,transparent);
+}
+#cct-bar[data-theme-state="off"] button:last-child{display:none}
 #cct-bar{
     display:flex;align-items:center;gap:4px;margin:6px 8px 4px;padding:4px;border-radius:10px;
     background:var(--cct-surface,color-mix(in srgb,var(--cct-panel) 54%,transparent));
@@ -164,6 +182,17 @@ html[data-cct-light][data-cct-reply="bubble"] [data-cct-reply-body] :is([data-co
 }
 #cct-dialog .studio-blur-hint{margin:-6px 0 12px}
 #cct-dialog .studio-accent{padding-top:12px;border-top:1px solid var(--studio-border)}
+#cct-dialog .studio-power {
+    padding:12px 15px;flex-wrap:wrap;
+    border-color:color-mix(in srgb,var(--cct-primary) 28%,var(--studio-border));
+}
+#cct-dialog .studio-power strong{display:block;font-size:14px;font-weight:650;margin-bottom:4px}
+#cct-dialog .studio-power kbd {
+    display:inline-block;font:inherit;font-size:11px;letter-spacing:.02em;
+    border:1px solid var(--studio-border);border-radius:5px;padding:1px 6px;
+    color:var(--studio-accent);background:var(--cct-panel);
+}
+#cct-dialog .studio-paused{padding:0 4px 3px;line-height:1.6}
 #cct-dialog :is(p,small,output){color:var(--studio-muted);font-size:12px}
 #cct-dialog .studio-switch{background:transparent;border-color:transparent;gap:8px;white-space:nowrap}
 #cct-dialog .studio-track{position:relative;width:34px;height:20px;background:color-mix(in srgb,var(--studio-button) 55%,#888);border-radius:20px}
