@@ -5,7 +5,7 @@
 [![Latest release](https://img.shields.io/github/v/release/Duytran021103/codex-custom-theme?label=Release&labelColor=242B3B&color=7042C1)](https://github.com/Duytran021103/codex-custom-theme/releases/latest)
 [![Total release downloads](https://img.shields.io/github/downloads/Duytran021103/codex-custom-theme/total?label=Downloads&labelColor=242B3B&color=11795B)](https://github.com/Duytran021103/codex-custom-theme/releases)
 
-**[Tải bản Windows x64 · Download v0.1.0 (7.02 MiB)](https://github.com/Duytran021103/codex-custom-theme/releases/download/v0.1.0/Codex-Custom-Theme-v0.1.0-windows-x64.zip)**　·　[Release notes](https://github.com/Duytran021103/codex-custom-theme/releases/tag/v0.1.0)
+**[Tải bản Windows x64 · Download v0.1.0 (6.04 MiB)](https://github.com/Duytran021103/codex-custom-theme/releases/download/v0.1.0/Codex-Custom-Theme-v0.1.0-windows-x64.zip)**　·　[Release notes](https://github.com/Duytran021103/codex-custom-theme/releases/tag/v0.1.0)
 
 [Tiếng Việt](#tiếng-việt) · [English](#english) · [Demo](#demo) · [Custom Theme Studio](#custom-theme-studio) · [SHA-256](#sha-256) · [Build from source](#build-from-source)
 
@@ -22,9 +22,9 @@ In this sample chat, open **✧ Custom theme**, switch off **Giao diện tùy ch
 
 [Xem GIF · Watch demo (13 s)](docs/images/theme-demo.gif) · [Đổi hình nền và màu sắc · Wallpapers, presets and Auto-Accent (16 s)](https://raw.githubusercontent.com/Duytran021103/codex-custom-theme/67e6cbeba168c7079657313acb9ff92b5fee70d4/docs/images/theme-demo.gif)
 
-Sau khi giải nén, mở `README.md` bằng trình xem Markdown để xem ảnh và cả hai GIF ngoại tuyến. Bạn cũng có thể mở trực tiếp các tệp trong `docs/images`.
+Mở `README.md` sau khi giải nén để xem 4 ảnh WebP và 2 GIF ngoại tuyến. Nếu trình xem Markdown không hiển thị ảnh, hãy mở tệp trong `docs/images` bằng trình duyệt.
 
-After extracting the ZIP, open `README.md` in a Markdown viewer to see the screenshots and both GIFs offline. You can also open the files directly in `docs/images`.
+Extract the ZIP and open `README.md` to view all four lossless WebP screenshots and both GIFs offline. If your Markdown viewer does not display them, open the files in `docs/images` with a browser.
 
 <details>
 <summary>Xem từng bước · Still images</summary>
@@ -170,7 +170,7 @@ Kiểm tra tệp ZIP trước khi giải nén. Run PowerShell in your download f
 ```
 
 ```text
-C9703FEE0DAADBD67DD83AF783D32F47922436A1812004F68B0DE08D3FF56339
+6D2B1B83903BCA8A8F28C7B55F2EF9C0E0CF8A35F64F30255F61AA2F890F53C3
 ```
 
 ## Build from source
