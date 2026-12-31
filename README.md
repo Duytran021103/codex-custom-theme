@@ -5,7 +5,7 @@
 [![Latest release](https://img.shields.io/github/v/release/Duytran021103/codex-custom-theme?label=Release&labelColor=242B3B&color=7042C1)](https://github.com/Duytran021103/codex-custom-theme/releases/latest)
 [![Total release downloads](https://img.shields.io/github/downloads/Duytran021103/codex-custom-theme/total?label=Downloads&labelColor=242B3B&color=11795B)](https://github.com/Duytran021103/codex-custom-theme/releases)
 
-**[Tải bản Windows x64 · Download v0.1.0 (6.04 MiB)](https://github.com/Duytran021103/codex-custom-theme/releases/download/v0.1.0/Codex-Custom-Theme-v0.1.0-windows-x64.zip)**　·　[Release notes](https://github.com/Duytran021103/codex-custom-theme/releases/tag/v0.1.0)
+**[Tải bản Windows x64 · Download v0.1.0 (6.05 MiB)](https://github.com/Duytran021103/codex-custom-theme/releases/download/v0.1.0/Codex-Custom-Theme-v0.1.0-windows-x64.zip)**　·　[Release notes](https://github.com/Duytran021103/codex-custom-theme/releases/tag/v0.1.0)
 
 [Tiếng Việt](#tiếng-việt) · [English](#english) · [Demo](#demo) · [Custom Theme Studio](#custom-theme-studio) · [SHA-256](#sha-256) · [Build from source](#build-from-source)
 
@@ -22,9 +22,9 @@ In this sample chat, open **✧ Custom theme**, switch off **Giao diện tùy ch
 
 [Xem GIF · Watch demo (13 s)](docs/images/theme-demo.gif) · [Đổi hình nền và màu sắc · Wallpapers, presets and Auto-Accent (16 s)](https://raw.githubusercontent.com/Duytran021103/codex-custom-theme/67e6cbeba168c7079657313acb9ff92b5fee70d4/docs/images/theme-demo.gif)
 
-Mở `README.md` sau khi giải nén để xem 4 ảnh WebP và 2 GIF ngoại tuyến. Nếu trình xem Markdown không hiển thị ảnh, hãy mở tệp trong `docs/images` bằng trình duyệt.
+Giải nén toàn bộ ZIP rồi nhấp đúp **`README.html`** để xem hướng dẫn tiếng Việt và tiếng Anh, 4 ảnh và 2 GIF ngoại tuyến trong trình duyệt. Không cần trình đọc Markdown. Giữ tệp này cùng cấp với các thư mục `docs` và `wallpapers`.
 
-Extract the ZIP and open `README.md` to view all four lossless WebP screenshots and both GIFs offline. If your Markdown viewer does not display them, open the files in `docs/images` with a browser.
+Extract the entire ZIP and double-click **`README.html`** to view the Vietnamese and English guide, four screenshots and two GIFs offline in your browser. No Markdown reader is required. Keep this file alongside the `docs` and `wallpapers` folders.
 
 <details>
 <summary>Xem từng bước · Still images</summary>
@@ -170,7 +170,7 @@ Kiểm tra tệp ZIP trước khi giải nén. Run PowerShell in your download f
 ```
 
 ```text
-6D2B1B83903BCA8A8F28C7B55F2EF9C0E0CF8A35F64F30255F61AA2F890F53C3
+F63F357D461D238AB7DCBAE37F2A45917FCE59A3645BDF25B97B1AEC86B0D99D
 ```
 
 ## Build from source
