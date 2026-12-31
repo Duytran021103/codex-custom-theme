@@ -11,16 +11,31 @@
 
 ## Demo
 
+Trong đoạn chat mẫu, mở **✧ Custom theme**, tắt **Giao diện tùy chỉnh** rồi đóng Studio. Nhấn **Ctrl + Alt + T** để bật lại ngay với hình nền và màu sắc đã chọn.
+
+In this sample chat, open **✧ Custom theme**, switch off **Giao diện tùy chỉnh** and close Studio. Press **Ctrl + Alt + T** to restore the same wallpaper and colors.
+
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/theme-studio.png">
-  <img src="docs/images/theme-demo.gif" width="540" alt="Switch from Horizon to Orbit, select Ember Crimson in Custom Theme Studio, then enable Auto-Accent to match the wallpaper again.">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/theme-shortcut.png">
+  <img src="docs/images/theme-demo.gif" width="860" alt="Turn the theme off in Studio, see the default chat, then press Ctrl + Alt + T to bring back the Horizon wallpaper and gold borders.">
 </picture>
 
-[Xem GIF · Watch demo (16 s)](docs/images/theme-demo.gif)
+[Xem GIF · Watch demo (13 s)](docs/images/theme-demo.gif) · [Đổi hình nền và màu sắc · Wallpapers, presets and Auto-Accent (16 s)](https://raw.githubusercontent.com/Duytran021103/codex-custom-theme/67e6cbeba168c7079657313acb9ff92b5fee70d4/docs/images/theme-demo.gif)
 
-Trong Studio, bấm **⏭ Tiếp** để đổi hình nền từ Horizon sang Orbit. Chọn **Ember Crimson** để đổi viền sang cam, rồi bật **Tự pha màu theo ảnh** để lấy lại màu xanh ngọc của Orbit.
+<details>
+<summary>Xem từng bước · Still images</summary>
 
-In Studio, **⏭ Tiếp** switches the wallpaper from Horizon to Orbit. Selecting **Ember Crimson** turns the borders orange. Turning **Auto-Accent** back on restores Orbit’s turquoise accents.
+**1. Tắt trong Studio · Turn off in Studio**
+
+<p align="center">
+  <a href="docs/images/theme-paused.png"><img src="docs/images/theme-paused.png" width="640" alt="Giao diện tùy chỉnh is set to Đang tắt. Studio keeps your settings."></a>
+</p>
+
+**2. Bật lại bằng Ctrl + Alt + T · Turn back on with Ctrl + Alt + T**
+
+![Horizon wallpaper restored in a sample chat with the Ctrl, Alt and T keys highlighted](docs/images/theme-shortcut.png)
+
+</details>
 
 <details>
 <summary>Ảnh chụp giao diện Codex · Codex screenshot</summary>
@@ -39,17 +54,17 @@ In Studio, **⏭ Tiếp** switches the wallpaper from Horizon to Orbit. Selectin
 
 **Toggle instantly** · With Codex focused, press **Ctrl + Alt + T** or open **✧ Custom theme → Giao diện tùy chỉnh**. No restart is needed. When the theme is off, the **✧ Custom theme** button stays in the sidebar with a **Tắt** (Off) badge so you can turn it back on.
 
+<p align="center">
+  <a href="docs/images/theme-studio.png">
+    <img src="docs/images/theme-studio.png" width="580" alt="Custom Theme Studio with the Giao diện tùy chỉnh switch turned on, Ctrl + Alt + T, dimming, reply frames, eight presets and the Cosmic album">
+  </a>
+</p>
+
 ### Khung câu trả lời · Reply frames
 
 Mở **✧ Custom theme** ở đầu thanh bên. Trong **Khung câu trả lời**, chọn **Giống câu hỏi** để dùng cùng kiểu viền với tin nhắn của bạn, hoặc **Không khung** để đọc trực tiếp trên nền. Cấu hình dùng kiểu cũ sẽ tự chuyển sang **Giống câu hỏi**.
 
 Open **✧ Custom theme** at the top of the sidebar. Under **Khung câu trả lời**, choose **Giống câu hỏi** for a frame matching your messages or **Không khung** for unframed replies. Settings that use the retired style automatically switch to **Giống câu hỏi**.
-
-<p align="center">
-  <a href="docs/images/theme-studio.png">
-    <img src="docs/images/theme-studio.png" width="540" alt="Custom Theme Studio with dimming, automatic colors, reply styles, eight presets and the Cosmic wallpaper album">
-  </a>
-</p>
 
 <details>
 <summary>Hai hình nền đi kèm · Included wallpapers</summary>
